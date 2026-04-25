@@ -25,6 +25,23 @@ var (
 
 func initCache() {
 	cacheOnce.Do(func() {
+		// 1. Try to use directory next to the executable
+		execPath, err := os.Executable()
+		if err == nil {
+			execDir := filepath.Dir(execPath)
+			cacheDir = filepath.Join(execDir, ".ohosign_cache")
+			if err := os.MkdirAll(cacheDir, 0755); err == nil {
+				// Check if writable
+				testFile := filepath.Join(cacheDir, ".write_test")
+				if f, err := os.Create(testFile); err == nil {
+					f.Close()
+					os.Remove(testFile)
+					return // Success
+				}
+			}
+		}
+
+		// 2. Fallback to system cache if exe dir is not writable (e.g. /usr/bin)
 		userCache, err := os.UserCacheDir()
 		if err != nil {
 			userCache = os.TempDir()
