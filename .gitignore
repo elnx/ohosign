@@ -1,8 +1,4 @@
 # Build outputs
-ohosign
-ohosign.exe
-ohosign-darwin
-ohosign-linux
 dist/
 
 # Go

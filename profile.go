@@ -85,7 +85,6 @@ func dumpProfile(hapPath string, outPath string, cerPath string, p7bPath string,
 		return nil, fmt.Errorf("hap file %s does not exist", absHapPath)
 	}
 
-	doOutput := true
 	if outPath == "" {
 		outPath = replaceExt(hapPath, ".json")
 	}
@@ -119,9 +118,6 @@ func dumpProfile(hapPath string, outPath string, cerPath string, p7bPath string,
 			return nil, fmt.Errorf("failed to parse profile JSON: %w", err)
 		}
 
-		if !doOutput {
-			os.Remove(outPath)
-		}
 		return &profile, nil
 	}
 
@@ -176,7 +172,7 @@ func dumpProfile(hapPath string, outPath string, cerPath string, p7bPath string,
 		}
 	}
 
-	if profileFrom != "none" && doOutput {
+	if profileFrom != "none" {
 		data, _ := json.MarshalIndent(profile, "", "    ")
 		os.WriteFile(outPath, data, 0644)
 		fmt.Printf("Dumped profile to %s\n", outPath)
@@ -429,6 +425,7 @@ func InsertPermsToHap(hapPath string, perms []string, zipAlignPath string) error
 	}
 
 	tmpPath := hapPath + ".tmp"
+	defer os.Remove(tmpPath)
 
 	zr, err := zip.OpenReader(hapPath)
 	if err != nil {
@@ -440,17 +437,27 @@ func InsertPermsToHap(hapPath string, perms []string, zipAlignPath string) error
 	if err != nil {
 		return fmt.Errorf("failed to create temp file: %w", err)
 	}
+	defer tmpFile.Close()
 
 	w := zip.NewWriter(tmpFile)
+	defer w.Close()
 
 	for _, f := range zr.File {
 		if f.Name == "module.json" {
-			rc, _ := f.Open()
-			data, _ := io.ReadAll(rc)
+			rc, err := f.Open()
+			if err != nil {
+				return fmt.Errorf("failed to open %s in hap: %w", f.Name, err)
+			}
+			data, err := io.ReadAll(rc)
 			rc.Close()
+			if err != nil {
+				return fmt.Errorf("failed to read %s: %w", f.Name, err)
+			}
 
 			var module ModuleJSON
-			json.Unmarshal(data, &module)
+			if err := json.Unmarshal(data, &module); err != nil {
+				return fmt.Errorf("failed to parse module.json: %w", err)
+			}
 
 			label := ""
 			switch v := module.App.Label.(type) {
@@ -476,39 +483,52 @@ func InsertPermsToHap(hapPath string, perms []string, zipAlignPath string) error
 				})
 			}
 
-			newData, _ := json.Marshal(module)
-			fw, _ := w.CreateHeader(&zip.FileHeader{
+			newData, err := json.Marshal(module)
+			if err != nil {
+				return fmt.Errorf("failed to marshal module.json: %w", err)
+			}
+			fw, err := w.CreateHeader(&zip.FileHeader{
 				Name:   f.Name,
 				Method: zip.Store,
 			})
-			fw.Write(newData)
+			if err != nil {
+				return fmt.Errorf("failed to create zip entry %s: %w", f.Name, err)
+			}
+			if _, err := fw.Write(newData); err != nil {
+				return fmt.Errorf("failed to write %s: %w", f.Name, err)
+			}
 		} else {
-			rc, _ := f.Open()
-			data, _ := io.ReadAll(rc)
+			rc, err := f.Open()
+			if err != nil {
+				return fmt.Errorf("failed to open %s in hap: %w", f.Name, err)
+			}
+			data, err := io.ReadAll(rc)
 			rc.Close()
+			if err != nil {
+				return fmt.Errorf("failed to read %s: %w", f.Name, err)
+			}
 
-			fw, _ := w.CreateHeader(&zip.FileHeader{
+			fw, err := w.CreateHeader(&zip.FileHeader{
 				Name:   f.Name,
 				Method: zip.Store,
 			})
-			fw.Write(data)
+			if err != nil {
+				return fmt.Errorf("failed to create zip entry %s: %w", f.Name, err)
+			}
+			if _, err := fw.Write(data); err != nil {
+				return fmt.Errorf("failed to write %s: %w", f.Name, err)
+			}
 		}
 	}
 
-	w.Close()
-	tmpFile.Close()
-	zr.Close()
-
 	if zipAlignPath != "" {
 		if err := runZipAlign(zipAlignPath, tmpPath, hapPath); err != nil {
-			os.Remove(tmpPath)
 			return fmt.Errorf("zipalign failed: %w", err)
 		}
 	} else {
 		os.Rename(tmpPath, hapPath)
 	}
 
-	os.Remove(tmpPath)
 	return nil
 }
 

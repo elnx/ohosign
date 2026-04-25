@@ -1,6 +1,7 @@
 BINARY_NAME := ohosign
 VERSION := 1.0.0
 LDFLAGS := -ldflags="-s -w -X main.version=$(VERSION)"
+DIST := dist
 
 .PHONY: all build build-win build-linux build-darwin clean run test help
 
@@ -8,26 +9,26 @@ all: build
 
 build:
 	@echo "Building for current OS..."
-	go build $(LDFLAGS) -o $(BINARY_NAME) .
+	go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME) .
 
 build-win:
 	@echo "Building for Windows amd64..."
-	GOOS=windows GOARCH=amd64 go build $(LDFLAGS) -o $(BINARY_NAME).exe .
+	GOOS=windows GOARCH=amd64 go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME).exe .
 
 build-linux:
 	@echo "Building for Linux amd64..."
-	GOOS=linux GOARCH=amd64 go build $(LDFLAGS) -o $(BINARY_NAME)-linux .
+	GOOS=linux GOARCH=amd64 go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME)-linux .
 
 build-darwin:
 	@echo "Building for macOS amd64..."
-	GOOS=darwin GOARCH=amd64 go build $(LDFLAGS) -o $(BINARY_NAME)-darwin .
+	GOOS=darwin GOARCH=amd64 go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME)-darwin .
 
 build-all: build-win build-linux build-darwin
 	@echo "All builds completed."
 
 clean:
 	@echo "Cleaning up..."
-	rm -f $(BINARY_NAME) $(BINARY_NAME).exe $(BINARY_NAME)-linux $(BINARY_NAME)-darwin
+	rm -rf $(DIST)
 	rm -f *-signed.hap *-profile.json *-profile.p7b out.hap
 	@echo "Cleaned."
 

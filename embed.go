@@ -8,13 +8,13 @@ import (
 	"sync"
 )
 
-//go:embed hap-sign-tool.jar
-//go:embed permission_definitions.json
-//go:embed oh_app.cer
-//go:embed open_app.cer
-//go:embed open_profile.cer
-//go:embed FastDumpHap.class
-//go:embed keystore.p12
+//go:embed resources/hap-sign-tool.jar
+//go:embed resources/permission_definitions.json
+//go:embed resources/oh_app.cer
+//go:embed resources/open_app.cer
+//go:embed resources/open_profile.cer
+//go:embed resources/FastDumpHap.class
+//go:embed resources/keystore.p12
 var resFS embed.FS
 
 var (
@@ -44,13 +44,13 @@ func ExtractResource(name string) (string, error) {
 
 	target := filepath.Join(cacheDir, name)
 	if info, err := os.Stat(target); err == nil {
-		data, _ := resFS.ReadFile(name)
+		data, _ := resFS.ReadFile("resources/" + name)
 		if info.Size() == int64(len(data)) {
 			return target, nil
 		}
 	}
 
-	data, err := resFS.ReadFile(name)
+	data, err := resFS.ReadFile("resources/" + name)
 	if err != nil {
 		return "", fmt.Errorf("embedded resource %s not found: %w", name, err)
 	}
@@ -63,5 +63,5 @@ func ExtractResource(name string) (string, error) {
 }
 
 func GetEmbeddedPermDefs() ([]byte, error) {
-	return resFS.ReadFile("permission_definitions.json")
+	return resFS.ReadFile("resources/permission_definitions.json")
 }
