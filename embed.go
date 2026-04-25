@@ -1,0 +1,67 @@
+package main
+
+import (
+	"embed"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sync"
+)
+
+//go:embed hap-sign-tool.jar
+//go:embed permission_definitions.json
+//go:embed oh_app.cer
+//go:embed open_app.cer
+//go:embed open_profile.cer
+//go:embed FastDumpHap.class
+//go:embed keystore.p12
+var resFS embed.FS
+
+var (
+	cacheDir  string
+	cacheErr  error
+	cacheOnce sync.Once
+)
+
+func initCache() {
+	cacheOnce.Do(func() {
+		userCache, err := os.UserCacheDir()
+		if err != nil {
+			userCache = os.TempDir()
+		}
+		cacheDir = filepath.Join(userCache, "ohosign")
+		if err := os.MkdirAll(cacheDir, 0755); err != nil {
+			cacheErr = fmt.Errorf("failed to create cache dir: %w", err)
+		}
+	})
+}
+
+func ExtractResource(name string) (string, error) {
+	initCache()
+	if cacheErr != nil {
+		return "", cacheErr
+	}
+
+	target := filepath.Join(cacheDir, name)
+	if info, err := os.Stat(target); err == nil {
+		data, _ := resFS.ReadFile(name)
+		if info.Size() == int64(len(data)) {
+			return target, nil
+		}
+	}
+
+	data, err := resFS.ReadFile(name)
+	if err != nil {
+		return "", fmt.Errorf("embedded resource %s not found: %w", name, err)
+	}
+
+	if err := os.WriteFile(target, data, 0644); err != nil {
+		return "", fmt.Errorf("failed to extract %s: %w", name, err)
+	}
+
+	return target, nil
+}
+
+func GetEmbeddedPermDefs() ([]byte, error) {
+	return resFS.ReadFile("permission_definitions.json")
+}

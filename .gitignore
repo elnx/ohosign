@@ -1,0 +1,27 @@
+# Build outputs
+ohosign
+ohosign.exe
+ohosign-darwin
+ohosign-linux
+dist/
+
+# Go
+vendor/
+*.test
+*.out
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files generated during signing
+*.tmp
+*.temp
+*-signed.hap
+*-profile.json
+*-profile.p7b
+out.hap
+
+# IDE
+.vscode/
+.idea/
