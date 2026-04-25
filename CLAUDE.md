@@ -1,0 +1,46 @@
+# CLAUDE.md
+
+本项目是 OpenHarmony HAP 签名工具的 Go 实现。
+
+## 项目结构
+
+- `main.go` - CLI 入口，使用 cobra 定义命令（dump/adjust/sign/auto/update）
+- `sign.go` - 签名核心逻辑（signProfile/signApp/updateCertificate）
+- `auto_sign.go` - 一键签名工作流（AutoSignHap）
+- `profile.go` - Profile 结构体定义、dumpProfile、AdjustProfile、InsertPermsToHap
+- `permission.go` - 权限定义加载和模糊匹配（MapPermission）
+- `java.go` - Java 调用封装（runJava/runFastDumpHap）
+- `embed.go` - embed.FS 资源提取逻辑
+
+## 关键常量
+
+- 默认密钥库: `OpenHarmony.p12` / `keystore.p12`
+- 默认密码: `123456`
+- 签名算法: `SHA256withECDSA` / `SHA384withECDSA`
+- APL 级别: `normal`, `system_basic`, `system_core`
+- 分发类型: `app_gallery`, `enterprise`, `os_integration` 等
+
+## 构建
+
+```bash
+make build          # 当前平台
+make build-all      # 全平台
+make run ARGS="..." # 直接运行
+```
+
+## 嵌入资源
+
+`resources/` 目录下的文件通过 `//go:embed` 嵌入二进制：
+- `hap-sign-tool.jar` - Java 签名工具
+- `permission_definitions.json` - 权限定义
+- `*.cer` / `*.p12` - 证书和密钥库
+- `FastDumpHap.class` - 快速 dump 工具
+
+资源首次使用时提取到缓存目录（可执行文件同级或系统缓存）。
+
+## 代码规范
+
+- 不使用注释（除非明确要求）
+- 错误处理使用 `fmt.Errorf("...: %w", err)` 包装
+- CLI 使用 cobra 框架
+- 资源提取使用 sync.Once 懒加载缓存

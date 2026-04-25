@@ -1,0 +1,136 @@
+# ohosign
+
+OpenHarmony HAP 签名工具 - 用于签名和管理 OpenHarmony HAP 包及 profile 文件。
+
+## 功能
+
+- **dump**: 从 HAP 文件中提取 profile
+- **adjust**: 调整 profile 配置（APL、bundle name、ACLs 等）
+- **sign**: 签名 profile 或 HAP 文件
+- **auto**: 一键自动签名（提取权限 → 生成 profile → 签名 → 输出）
+- **update**: 更新权限定义和证书
+
+## 前置条件
+
+- Go 1.25.5+
+- Java 11+（用于调用 hap-sign-tool.jar）
+
+## 构建
+
+```bash
+# 构建当前平台
+make build
+
+# 构建所有平台
+make build-all
+
+# 清理构建产物
+make clean
+```
+
+构建产物位于 `dist/` 目录。
+
+## 使用方法
+
+### 一键签名（推荐）
+
+```bash
+ohosign auto app.hap
+ohosign auto app.hap -o signed.hap
+ohosign auto app.hap --keystore my.p12 --store-pwd 123456 --key-pwd 123456
+```
+
+### 提取 Profile
+
+```bash
+ohosign dump app.hap
+ohosign dump app.hap -o profile.json
+ohosign dump app.hap -c cert.cer -p profile.p7b
+ohosign dump app.hap -V  # 验证模式
+```
+
+### 调整 Profile
+
+```bash
+ohosign adjust profile.json -a system_basic -b com.example.app
+ohosign adjust profile.json --dump --hap-path app.hap -o new.json
+ohosign adjust profile.json --module-json-path module.json
+```
+
+### 签名
+
+```bash
+# 签名 profile
+ohosign sign profile profile.json
+ohosign sign profile profile.json -a system_basic -b com.example.app
+
+# 签名 HAP
+ohosign sign hap app.hap --dump
+ohosign sign hap app.hap -P profile.json -o signed.hap
+```
+
+### 更新资源
+
+```bash
+ohosign update
+```
+
+## 命令行参数
+
+### auto 命令
+
+| 参数 | 简写 | 说明 | 默认值 |
+|------|------|------|--------|
+| --output | -o | 输出签名后的 HAP 路径 | `<name>-signed.hap` |
+| --keep-temp | | 保留临时 profile.json 和 .p7b 文件 | false |
+| --keystore | | 密钥库文件 | keystore.p12 |
+| --store-pwd | | 密钥库密码 | 123456 |
+| --key-pwd | | 密钥密码 | 123456 |
+
+### dump 命令
+
+| 参数 | 简写 | 说明 |
+|------|------|------|
+| --output | -o | 输出 unsigned profile 路径 |
+| --cer | -c | 输出证书路径 |
+| --p7b | -p | 输出签名后的 profile 路径 |
+| --verify | -V | 启用验证模式 |
+
+### adjust 命令
+
+| 参数 | 简写 | 说明 |
+|------|------|------|
+| --apl | -a | 应用配置级别 (normal, system_basic, system_core) |
+| --bundle-name | -b | Bundle 名称 |
+| --app-identifier | -i | 应用标识符 |
+| --acls | -l | 允许的 ACLs |
+| --add-acls | -A | 添加 ACLs |
+| --remove-acls | -R | 移除 ACLs |
+| --distribution-type | -d | 分发类型 |
+| --hap-path | -H | HAP 文件路径 |
+| --module-json-path | -M | module.json 路径 |
+| --output | -o | 输出路径 |
+| --type | -t | Profile 类型 (debug/release) |
+| --insert-perms | -I | 插入权限到 HAP |
+| --dump | -D | 从 HAP 转储 profile |
+| --zipalign | | zipalign 可执行文件路径 |
+
+## 项目结构
+
+```
+.
+├── main.go           # CLI 入口和命令定义
+├── sign.go           # 签名逻辑（profile/HAP/证书）
+├── auto_sign.go      # 一键签名工作流
+├── profile.go        # Profile 解析、调整和 HAP 操作
+├── permission.go     # 权限定义和映射
+├── java.go           # Java 调用封装
+├── embed.go          # 嵌入资源管理
+├── resources/        # 嵌入的签名资源
+├── Makefile          # 构建脚本
+└── ohosign.sh        # Shell 包装脚本
+```
+
+## License
+
+MIT
