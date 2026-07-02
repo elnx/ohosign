@@ -6,8 +6,8 @@
 
 - `main.go` - CLI 入口，使用 cobra 定义命令（dump/adjust/sign/auto/update）
 - `sign.go` - 签名核心逻辑（signProfile/signApp/updateCertificate）
-- `auto_sign.go` - 一键签名工作流（AutoSignHap）
-- `profile.go` - Profile 结构体定义、dumpProfile、AdjustProfile、InsertPermsToHap
+- `auto_sign.go` - 一键签名工作流（AutoSignHap/generateProfile），复用 AdjustProfile 处理 MDM/APL/ACL
+- `profile.go` - Profile 结构体定义、dumpProfile、AdjustProfile（含 MDM 检测/APL 提升/ACL 过滤）、InsertPermsToHap
 - `permission.go` - 权限定义加载和模糊匹配（MapPermission）
 - `java.go` - Java 调用封装（runJava/runFastDumpHap）
 - `embed.go` - embed.FS 资源提取逻辑
@@ -18,13 +18,23 @@
 - 默认密码: `123456`
 - 签名算法: `SHA256withECDSA` / `SHA384withECDSA`
 - APL 级别: `normal`, `system_basic`, `system_core`
-- 分发类型: `app_gallery`, `enterprise`, `os_integration` 等
+- 分发类型: `app_gallery`, `enterprise`, `enterprise_normal`, `enterprise_mdm`, `os_integration` 等
+
+## 权限签名逻辑
+
+AdjustProfile 处理权限的规则（对齐 OHOS `permission_manager.cpp` 的 `IsAclSatisfied` / `IsPermAvailableRangeSatisfied`）：
+
+- `provisionEnable=true` 的权限：加入 `acls.allowed-acls`，通过 ACL 授权
+- `provisionEnable=false` 的权限：不加入 ACL，靠提升 app APL 到权限要求级别来授权
+- `availableType=MDM` 的权限：自动设置 `app-distribution-type` 为 `enterprise_mdm`，并将 profile `type` 改为 `debug`（shell 安装限制：`bundle_install_checker.cpp:535` 拒绝 release 类型的 enterprise 包通过 hdc 安装）
+- `permissions.restricted-permissions` 字段在安装链路中不被消费，无需填写
 
 ## 构建
 
 ```bash
-make build          # 当前平台
+make build          # 当前平台（自动检查并更新权限定义）
 make build-all      # 全平台
+make update-perms   # 手动更新权限定义
 make run ARGS="..." # 直接运行
 ```
 

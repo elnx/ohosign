@@ -18,17 +18,20 @@ OpenHarmony HAP 签名工具 - 用于签名和管理 OpenHarmony HAP 包及 prof
 ## 构建
 
 ```bash
-# 构建当前平台
+# 构建当前平台（自动检查并更新权限定义）
 make build
 
 # 构建所有平台
 make build-all
 
+# 手动更新权限定义
+make update-perms
+
 # 清理构建产物
 make clean
 ```
 
-构建产物位于 `dist/` 目录。
+构建产物位于 `dist/` 目录。`make build` 会从 OpenHarmony 上游拉取最新的 `permission_definitions.json`，与本地比较后按需更新。
 
 ## 使用方法
 
@@ -39,6 +42,11 @@ ohosign auto app.hap
 ohosign auto app.hap -o signed.hap
 ohosign auto app.hap --keystore my.p12 --store-pwd 123456 --key-pwd 123456
 ```
+
+auto 命令会自动从 HAP 的 `module.json` 提取 `requestPermissions`，根据权限定义自动处理：
+- MDM 权限（`availableType=MDM`）→ 自动设置 `enterprise_mdm` 分发类型 + `debug` profile 类型
+- `provisionEnable=false` 权限 → 自动提升 APL 到所需级别
+- `provisionEnable=true` 权限 → 加入 `allowed-acls` 通过 ACL 授权
 
 ### 提取 Profile
 
