@@ -102,37 +102,59 @@ func generateProfile(profilePath string, bundleName string, perms []string) erro
 	appCertStr = strings.ReplaceAll(appCertStr, "\r\n", "\n")
 	appCertStr = strings.TrimSpace(appCertStr) + "\n"
 
-	profile := map[string]interface{}{
-		"version-name": "2.0.0",
-		"version-code": 2,
-		"app-distribution-type": "os_integration",
-		"uuid": generateUUID(),
+	profile := &Profile{
+		Type: "release",
+		BundleInfo: BundleInfo{
+			DeveloperID:            "1003091001.900086000000020185",
+			DistributionCertificate: appCertStr,
+			BundleName:             bundleName,
+			Apl:                    "normal",
+			AppFeature:             "hos_normal_app",
+			AppIdentifier:          fmt.Sprintf("%d", time.Now().UnixNano()),
+		},
+		AppDistributionType: "os_integration",
+		Acls: Acls{
+			AllowedAcls: perms,
+		},
+		Validity: Validity{
+			NotBefore: 1719488273,
+			NotAfter:  time.Now().AddDate(10, 0, 0).Unix(),
+		},
+	}
+
+	profile, err = AdjustProfile(profile, "", "", "", perms, nil, nil, "", "", "", "")
+	if err != nil {
+		return fmt.Errorf("failed to adjust profile: %w", err)
+	}
+
+	if profile.Type == "debug" {
+		profile.BundleInfo.DevelopmentCertificate = appCertStr
+		profile.BundleInfo.DistributionCertificate = ""
+	} else {
+		profile.BundleInfo.DistributionCertificate = appCertStr
+	}
+
+	profileMap := map[string]interface{}{
+		"version-name":           "2.0.0",
+		"version-code":           2,
+		"app-distribution-type":  profile.AppDistributionType,
+		"uuid":                   generateUUID(),
 		"validity": map[string]interface{}{
-			"not-before": 1719488273,
-			"not-after":  time.Now().AddDate(10, 0, 0).Unix(),
+			"not-before": profile.Validity.NotBefore,
+			"not-after":  profile.Validity.NotAfter,
 		},
-		"type": "release",
-		"bundle-info": map[string]interface{}{
-			"developer-id": "1003091001.900086000000020185",
-			"distribution-certificate": appCertStr,
-			"bundle-name": bundleName,
-			"apl": "normal",
-			"app-feature": "hos_normal_app",
-			"app-identifier": fmt.Sprintf("%d", time.Now().UnixNano()),
-		},
+		"type": profile.Type,
+		"bundle-info": filterBundleInfo(profile.BundleInfo),
 		"baseapp-info": map[string]interface{}{
 			"package-cert": "",
 		},
-		"permissions": map[string]interface{}{
-			"restricted-permissions": []string{""},
-		},
 		"acls": map[string]interface{}{
-			"allowed-acls": perms,
+			"allowed-acls": profile.Acls.AllowedAcls,
 		},
 		"issuer": "pki_internal",
 	}
 
-	data, err := json.MarshalIndent(profile, "", "    ")
+	data, err := json.MarshalIndent(profileMap, "", "    ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal profile: %w", err)
 	}
@@ -147,6 +169,23 @@ func generateUUID() string {
 		time.Now().UnixNano()%65536,
 		time.Now().UnixNano()%65536,
 		time.Now().UnixNano())
+}
+
+func filterBundleInfo(b BundleInfo) map[string]interface{} {
+	m := map[string]interface{}{
+		"developer-id":  b.DeveloperID,
+		"bundle-name":   b.BundleName,
+		"apl":           b.Apl,
+		"app-feature":   b.AppFeature,
+		"app-identifier": b.AppIdentifier,
+	}
+	if b.DevelopmentCertificate != "" {
+		m["development-certificate"] = b.DevelopmentCertificate
+	}
+	if b.DistributionCertificate != "" {
+		m["distribution-certificate"] = b.DistributionCertificate
+	}
+	return m
 }
 
 func signProfileWithConfig(profilePath string, outputPath string, cfg AutoSignConfig) error {

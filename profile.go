@@ -397,20 +397,30 @@ func AdjustProfile(profile *Profile, apl string, bundleName string, appIdentifie
 			}
 		}
 	}
-	if requireMDM && profile.AppDistributionType != "none" && profile.AppDistributionType != "enterprise_mdm" {
-		fmt.Printf("Require MDM as distribution type, %s => enterprise_mdm\n", profile.AppDistributionType)
-		profile.AppDistributionType = "enterprise_mdm"
+	if requireMDM {
+		if profile.AppDistributionType != "none" && profile.AppDistributionType != "enterprise_mdm" {
+			fmt.Printf("Require MDM as distribution type, %s => enterprise_mdm\n", profile.AppDistributionType)
+			profile.AppDistributionType = "enterprise_mdm"
+		}
+		if profile.Type != "debug" {
+			fmt.Printf("Require debug profile type for MDM (shell install), %s => debug\n", profile.Type)
+			profile.Type = "debug"
+		}
 	}
 
 	var filteredAcls []string
 	for acl := range aclSet {
 		if def, ok := defs.nameMap[acl]; ok {
-			if aplIndex(def.AvailableLevel) > requiredAplIdx {
-				filteredAcls = append(filteredAcls, acl)
-			}
 			if !def.ProvisionEnable {
-				return nil, fmt.Errorf("found bad acls: %s", acl)
+				if aplIndex(def.AvailableLevel) > requiredAplIdx {
+					return nil, fmt.Errorf("cannot grant %s: provisionEnable=false and APL %s < required %s",
+						acl, aplLevels[requiredAplIdx], def.AvailableLevel)
+				}
+				continue
 			}
+			filteredAcls = append(filteredAcls, acl)
+		} else {
+			filteredAcls = append(filteredAcls, acl)
 		}
 	}
 
