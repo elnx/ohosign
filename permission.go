@@ -19,7 +19,6 @@ type PermissionDef struct {
 	GrantMode           string `json:"grantMode"`
 	AvailableLevel      string `json:"availableLevel"`
 	AvailableType       string `json:"availableType"`
-	Since               int    `json:"since"`
 	Deprecated          string `json:"deprecated"`
 	ProvisionEnable     bool   `json:"provisionEnable"`
 	DistributedSceneEnable bool `json:"distributedSceneEnable"`
