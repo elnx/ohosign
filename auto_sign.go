@@ -1,13 +1,18 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
+
+const appIdentifierRange = 10000000000000000000
 
 type AutoSignConfig struct {
 	KeystoreFile  string
@@ -37,7 +42,7 @@ func DefaultAutoSignConfig() AutoSignConfig {
 	}
 }
 
-func AutoSignHap(hapPath string, outputPath string, cfg AutoSignConfig, keepTemp bool) error {
+func AutoSignHap(hapPath string, outputPath string, cfg AutoSignConfig, keepTemp bool, appIdentifier string) error {
 	if _, err := os.Stat(hapPath); os.IsNotExist(err) {
 		return fmt.Errorf("HAP file not found: %s", hapPath)
 	}
@@ -56,9 +61,12 @@ func AutoSignHap(hapPath string, outputPath string, cfg AutoSignConfig, keepTemp
 	fmt.Printf("  Bundle name: %s\n", bundleName)
 	fmt.Printf("  Found %d permissions\n", len(perms))
 
+	appIdentifier = resolveAppIdentifier(absHapPath, bundleName, appIdentifier)
+	fmt.Printf("  App identifier: %s\n", appIdentifier)
+
 	fmt.Println("[2/5] Generating profile.json")
 	profilePath := filepath.Join(workDir, nameWithoutExt+"-profile.json")
-	if err := generateProfile(profilePath, bundleName, perms); err != nil {
+	if err := generateProfile(profilePath, bundleName, perms, appIdentifier); err != nil {
 		return fmt.Errorf("failed to generate profile: %w", err)
 	}
 
@@ -89,7 +97,7 @@ func AutoSignHap(hapPath string, outputPath string, cfg AutoSignConfig, keepTemp
 	return nil
 }
 
-func generateProfile(profilePath string, bundleName string, perms []string) error {
+func generateProfile(profilePath string, bundleName string, perms []string, appIdentifier string) error {
 	appCertPath, err := ExtractResource("open_app.cer")
 	if err != nil {
 		return fmt.Errorf("open_app.cer not found: %w", err)
@@ -110,7 +118,7 @@ func generateProfile(profilePath string, bundleName string, perms []string) erro
 			BundleName:             bundleName,
 			Apl:                    "normal",
 			AppFeature:             "hos_normal_app",
-			AppIdentifier:          fmt.Sprintf("%d", time.Now().UnixNano()),
+			AppIdentifier:          appIdentifier,
 		},
 		AppDistributionType: "os_integration",
 		Acls: Acls{
@@ -160,6 +168,37 @@ func generateProfile(profilePath string, bundleName string, perms []string) erro
 	}
 
 	return os.WriteFile(profilePath, data, 0644)
+}
+
+func resolveAppIdentifier(hapPath string, bundleName string, explicit string) string {
+	if explicit != "" {
+		return explicit
+	}
+	if existing := existingAppIdentifier(hapPath); existing != "" {
+		return existing
+	}
+	return deriveAppIdentifier(bundleName)
+}
+
+func existingAppIdentifier(hapPath string) string {
+	tmp, err := os.CreateTemp("", "ohosign-profile-*.json")
+	if err != nil {
+		return ""
+	}
+	tmpPath := tmp.Name()
+	tmp.Close()
+	defer os.Remove(tmpPath)
+
+	profile, err := dumpProfile(hapPath, tmpPath, "", "", false)
+	if err != nil || profile == nil {
+		return ""
+	}
+	return profile.BundleInfo.AppIdentifier
+}
+
+func deriveAppIdentifier(bundleName string) string {
+	sum := sha256.Sum256([]byte(bundleName))
+	return strconv.FormatUint(binary.BigEndian.Uint64(sum[:8])%appIdentifierRange, 10)
 }
 
 func generateUUID() string {

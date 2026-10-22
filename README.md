@@ -47,6 +47,7 @@ auto 命令会自动从 HAP 的 `module.json` 提取 `requestPermissions`，根�
 - MDM 权限（`availableType=MDM`）→ 自动设置 `enterprise_mdm` 分发类型 + `debug` profile 类型
 - `provisionEnable=false` 权限 → 自动提升 APL 到所需级别
 - `provisionEnable=true` 权限 → 加入 `allowed-acls` 通过 ACL 授权
+- `app-identifier` → 优先沿用 HAP 内已有 profile 的值，其次由 `bundleName` 的 SHA-256 派生（十进制 19 位），可用 `-i` 覆盖；同一个包重复签名结果不变
 
 ### 提取 Profile
 
@@ -91,6 +92,7 @@ ohosign update
 |------|------|------|--------|
 | --output | -o | 输出签名后的 HAP 路径 | `<name>-signed.hap` |
 | --keep-temp | | 保留临时 profile.json 和 .p7b 文件 | false |
+| --app-identifier | -i | 应用标识符（默认沿用包内 profile 的值，否则由 bundleName 派生） | |
 | --keystore | | 密钥库文件 | keystore.p12 |
 | --store-pwd | | 密钥库密码 | 123456 |
 | --key-pwd | | 密钥密码 | 123456 |

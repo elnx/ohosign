@@ -212,11 +212,12 @@ func updateCmd() *cobra.Command {
 
 func autoCmd() *cobra.Command {
 	var (
-		output    string
-		keepTemp  bool
-		keystore  string
-		keyPwd    string
-		storePwd  string
+		output        string
+		keepTemp      bool
+		keystore      string
+		keyPwd        string
+		storePwd      string
+		appIdentifier string
 	)
 
 	cmd := &cobra.Command{
@@ -225,7 +226,11 @@ func autoCmd() *cobra.Command {
 		Long: `Automatically extract permissions from HAP's module.json,
 generate a profile with all ACLs, sign the profile, then sign the HAP.
 
-This is the "arbitrary sign" workflow - just provide an unsigned HAP.`,
+This is the "arbitrary sign" workflow - just provide an unsigned HAP.
+
+The app-identifier of the generated profile is taken from the HAP's existing
+profile when present, otherwise derived from the bundle name, so re-signing the
+same app always yields the same appIdentifier.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			hapPath := args[0]
@@ -243,11 +248,12 @@ This is the "arbitrary sign" workflow - just provide an unsigned HAP.`,
 				cfg.ProfileKeyPwd = keyPwd
 			}
 
-			return AutoSignHap(hapPath, output, cfg, keepTemp)
+			return AutoSignHap(hapPath, output, cfg, keepTemp, appIdentifier)
 		},
 	}
 
 	cmd.Flags().StringVarP(&output, "output", "o", "", "output signed HAP path (default: <name>-signed.hap)")
+	cmd.Flags().StringVarP(&appIdentifier, "app-identifier", "i", "", "application identifier (default: reuse the value in the HAP, else derive from bundle name)")
 	cmd.Flags().BoolVar(&keepTemp, "keep-temp", false, "keep temporary profile.json and .p7b files")
 	cmd.Flags().StringVar(&keystore, "keystore", "", "keystore file (default: keystore.p12)")
 	cmd.Flags().StringVar(&storePwd, "store-pwd", "", "keystore password (default: 123456)")

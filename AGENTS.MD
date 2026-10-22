@@ -29,6 +29,16 @@ AdjustProfile 处理权限的规则（对齐 OHOS `permission_manager.cpp` 的 `
 - `availableType=MDM` 的权限：自动设置 `app-distribution-type` 为 `enterprise_mdm`，并将 profile `type` 改为 `debug`（shell 安装限制：`bundle_install_checker.cpp:535` 拒绝 release 类型的 enterprise 包通过 hdc 安装）
 - `permissions.restricted-permissions` 字段在安装链路中不被消费，无需填写
 
+## appIdentifier
+
+`auto` 生成 profile 时 `bundle-info.app-identifier` 的取值顺序：
+
+1. `-i/--app-identifier` 显式指定
+2. HAP 内已有 profile 的 `app-identifier`（FastDumpHap 读取，未签名包读取失败即回退）
+3. 由 `bundleName` 的 SHA-256 前 8 字节对 10^19 取模（十进制，最多 19 位）
+
+不使用时间戳：appIdentifier 是应用唯一标识，OH 侧升级校验要求新旧 appIdentifier 或 appId 相同（`base_bundle_installer.cpp:3436`），重复签名必须稳定。
+
 ## 构建
 
 ```bash
