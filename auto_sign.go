@@ -15,12 +15,12 @@ import (
 const appIdentifierRange = 10000000000000000000
 
 type AutoSignConfig struct {
-	KeystoreFile  string
-	KeystorePwd   string
-	AppKeyAlias   string
-	AppKeyPwd     string
-	AppCertFile   string
-	AppSignAlg    string
+	KeystoreFile    string
+	KeystorePwd     string
+	AppKeyAlias     string
+	AppKeyPwd       string
+	AppCertFile     string
+	AppSignAlg      string
 	ProfileKeyAlias string
 	ProfileKeyPwd   string
 	ProfileCertFile string
@@ -113,12 +113,12 @@ func generateProfile(profilePath string, bundleName string, perms []string, appI
 	profile := &Profile{
 		Type: "release",
 		BundleInfo: BundleInfo{
-			DeveloperID:            "1003091001.900086000000020185",
+			DeveloperID:             "1003091001.900086000000020185",
 			DistributionCertificate: appCertStr,
-			BundleName:             bundleName,
-			Apl:                    "normal",
-			AppFeature:             "hos_normal_app",
-			AppIdentifier:          appIdentifier,
+			BundleName:              bundleName,
+			Apl:                     "normal",
+			AppFeature:              "hos_normal_app",
+			AppIdentifier:           appIdentifier,
 		},
 		AppDistributionType: "os_integration",
 		Acls: Acls{
@@ -142,21 +142,21 @@ func generateProfile(profilePath string, bundleName string, perms []string, appI
 		profile.BundleInfo.DistributionCertificate = appCertStr
 	}
 
-	profileMap := map[string]interface{}{
-		"version-name":           "2.0.0",
-		"version-code":           2,
-		"app-distribution-type":  profile.AppDistributionType,
-		"uuid":                   generateUUID(),
-		"validity": map[string]interface{}{
+	profileMap := map[string]any{
+		"version-name":          "2.0.0",
+		"version-code":          2,
+		"app-distribution-type": profile.AppDistributionType,
+		"uuid":                  generateUUID(),
+		"validity": map[string]any{
 			"not-before": profile.Validity.NotBefore,
 			"not-after":  profile.Validity.NotAfter,
 		},
-		"type": profile.Type,
+		"type":        profile.Type,
 		"bundle-info": filterBundleInfo(profile.BundleInfo),
-		"baseapp-info": map[string]interface{}{
+		"baseapp-info": map[string]any{
 			"package-cert": "",
 		},
-		"acls": map[string]interface{}{
+		"acls": map[string]any{
 			"allowed-acls": profile.Acls.AllowedAcls,
 		},
 		"issuer": "pki_internal",
@@ -210,12 +210,12 @@ func generateUUID() string {
 		time.Now().UnixNano())
 }
 
-func filterBundleInfo(b BundleInfo) map[string]interface{} {
-	m := map[string]interface{}{
-		"developer-id":  b.DeveloperID,
-		"bundle-name":   b.BundleName,
-		"apl":           b.Apl,
-		"app-feature":   b.AppFeature,
+func filterBundleInfo(b BundleInfo) map[string]any {
+	m := map[string]any{
+		"developer-id":   b.DeveloperID,
+		"bundle-name":    b.BundleName,
+		"apl":            b.Apl,
+		"app-feature":    b.AppFeature,
 		"app-identifier": b.AppIdentifier,
 	}
 	if b.DevelopmentCertificate != "" {

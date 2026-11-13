@@ -15,6 +15,9 @@ import (
 //go:embed resources/open_profile.cer
 //go:embed resources/FastDumpHap.class
 //go:embed resources/keystore.p12
+//go:embed resources/OpenHarmony.p12
+//go:embed resources/OpenHarmonyProfileRelease.pem
+//go:embed resources/OpenHarmonyProfileDebug.pem
 var resFS embed.FS
 
 var (

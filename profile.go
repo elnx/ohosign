@@ -19,22 +19,22 @@ var distributionTypes = []string{
 }
 
 type Profile struct {
-	Type               string     `json:"type"`
-	BundleInfo         BundleInfo `json:"bundle-info"`
-	AppDistributionType string    `json:"app-distribution-type"`
-	Acls               Acls       `json:"acls"`
-	Validity           Validity   `json:"validity"`
-	Permissions        *Permissions `json:"permissions,omitempty"`
-	DebugInfo          *DebugInfo   `json:"debug-info,omitempty"`
+	Type                string       `json:"type"`
+	BundleInfo          BundleInfo   `json:"bundle-info"`
+	AppDistributionType string       `json:"app-distribution-type"`
+	Acls                Acls         `json:"acls"`
+	Validity            Validity     `json:"validity"`
+	Permissions         *Permissions `json:"permissions,omitempty"`
+	DebugInfo           *DebugInfo   `json:"debug-info,omitempty"`
 }
 
 type BundleInfo struct {
-	DeveloperID           string `json:"developer-id"`
-	BundleName            string `json:"bundle-name"`
-	Apl                   string `json:"apl"`
-	AppFeature            string `json:"app-feature"`
-	AppIdentifier         string `json:"app-identifier,omitempty"`
-	DevelopmentCertificate string `json:"development-certificate,omitempty"`
+	DeveloperID             string `json:"developer-id"`
+	BundleName              string `json:"bundle-name"`
+	Apl                     string `json:"apl"`
+	AppFeature              string `json:"app-feature"`
+	AppIdentifier           string `json:"app-identifier,omitempty"`
+	DevelopmentCertificate  string `json:"development-certificate,omitempty"`
 	DistributionCertificate string `json:"distribution-certificate,omitempty"`
 }
 
@@ -48,7 +48,7 @@ type Validity struct {
 }
 
 type Permissions struct {
-	RestrictedPermissions []string `json:"restricted-permissions,omitempty"`
+	RestrictedPermissions  []string `json:"restricted-permissions,omitempty"`
 	RestrictedCapabilities []string `json:"restricted-capabilities,omitempty"`
 }
 
@@ -58,17 +58,17 @@ type DebugInfo struct {
 }
 
 type ModuleJSON struct {
-	App  ModuleApp  `json:"app"`
+	App    ModuleApp  `json:"app"`
 	Module ModuleData `json:"module"`
 }
 
 type ModuleApp struct {
-	BundleName string      `json:"bundleName"`
-	Label      interface{} `json:"label"`
+	BundleName string `json:"bundleName"`
+	Label      any    `json:"label"`
 }
 
 type ModuleData struct {
-	RequestPermissions []map[string]interface{} `json:"requestPermissions,omitempty"`
+	RequestPermissions []map[string]any `json:"requestPermissions,omitempty"`
 }
 
 func replaceExt(path, newExt string) string {
@@ -155,7 +155,7 @@ func dumpProfile(hapPath string, outPath string, cerPath string, p7bPath string,
 			if err != nil {
 				return nil, fmt.Errorf("failed to read temp json: %w", err)
 			}
-			var result map[string]interface{}
+			var result map[string]any
 			if err := json.Unmarshal(jsonData, &result); err != nil {
 				return nil, fmt.Errorf("failed to parse verify result: %w", err)
 			}
@@ -473,20 +473,20 @@ func InsertPermsToHap(hapPath string, perms []string, zipAlignPath string) error
 			switch v := module.App.Label.(type) {
 			case string:
 				label = v
-			case map[string]interface{}:
+			case map[string]any:
 				if s, ok := v["$string"].(string); ok {
 					label = s
 				}
 			}
 
 			if module.Module.RequestPermissions == nil {
-				module.Module.RequestPermissions = []map[string]interface{}{}
+				module.Module.RequestPermissions = []map[string]any{}
 			}
 
 			for _, perm := range perms {
-				module.Module.RequestPermissions = append(module.Module.RequestPermissions, map[string]interface{}{
+				module.Module.RequestPermissions = append(module.Module.RequestPermissions, map[string]any{
 					"name": perm,
-					"usedScene": map[string]interface{}{
+					"usedScene": map[string]any{
 						"when": "always",
 					},
 					"reason": label,

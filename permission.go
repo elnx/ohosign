@@ -15,13 +15,13 @@ var (
 )
 
 type PermissionDef struct {
-	Name                string `json:"name"`
-	GrantMode           string `json:"grantMode"`
-	AvailableLevel      string `json:"availableLevel"`
-	AvailableType       string `json:"availableType"`
-	Deprecated          string `json:"deprecated"`
-	ProvisionEnable     bool   `json:"provisionEnable"`
-	DistributedSceneEnable bool `json:"distributedSceneEnable"`
+	Name                   string `json:"name"`
+	GrantMode              string `json:"grantMode"`
+	AvailableLevel         string `json:"availableLevel"`
+	AvailableType          string `json:"availableType"`
+	Deprecated             string `json:"deprecated"`
+	ProvisionEnable        bool   `json:"provisionEnable"`
+	DistributedSceneEnable bool   `json:"distributedSceneEnable"`
 }
 
 type PermissionDefinitions struct {
@@ -66,7 +66,7 @@ func (d *PermissionDefinitions) buildMaps() {
 	}
 }
 
-func MapPermission(perm string, allowList bool) (interface{}, error) {
+func MapPermission(perm string, allowList bool) (any, error) {
 	defs, err := loadPermDefs()
 	if err != nil {
 		return nil, err

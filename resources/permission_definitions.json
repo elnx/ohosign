@@ -256,6 +256,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -3146,7 +3147,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car"]
+            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car", "smarthomehost"]
         },
         {
             "name": "ohos.permission.WRITE_HIVIEW_SYSTEM",
@@ -3157,7 +3158,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car"]
+            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car", "smarthomehost"]
         },
         {
             "name": "ohos.permission.ENTERPRISE_GET_DEVICE_INFO",
@@ -4424,14 +4425,15 @@
             "since": 11,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "provisionBypassForSideload": true
         },
         {
             "name": "ohos.permission.INPUT_RECORDING",
             "grantMode": "manual_settings",
             "availableLevel": "system_basic",
             "availableType": "NORMAL",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -4442,7 +4444,7 @@
             "grantMode": "manual_settings",
             "availableLevel": "system_basic",
             "availableType": "NORMAL",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -4928,6 +4930,17 @@
             "deprecated": "",
             "provisionEnable": false,
             "distributedSceneEnable": false
+        },
+        {
+            "name": "ohos.permission.REPORT_QOS",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SERVICE",
+            "since": "26.0.1",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tv", "2in1", "tablet", "car", "wearable"]
         },
         {
             "name": "ohos.permission.SEND_TASK_COMPLETE_EVENT",
@@ -5524,7 +5537,8 @@
             "since": 16,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "provisionBypassForSideload": true
         },
         {
             "name": "ohos.permission.WRITE_GTOKEN_POLICY",
@@ -6396,7 +6410,8 @@
             "since": 18,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "provisionBypassForSideload": true
         },
         {
             "name": "ohos.permission.READ_SOUND_RECORD_IN_FILE_MANAGER",
@@ -6878,6 +6893,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "label": "$string:ohos_lab_write_imagevideo",
             "description": "$string:ohos_desc_write_imagevideo"
         },
@@ -6925,6 +6941,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car"],
             "label": "$string:ohos_lab_read_whole_calendar",
             "description": "$string:ohos_desc_read_whole_calendar"
@@ -6938,6 +6955,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car"],
             "label": "$string:ohos_lab_write_whole_calendar",
             "description": "$string:ohos_desc_write_whole_calendar"
@@ -7013,6 +7031,7 @@
             "distributedSceneEnable": false,
             "label": "$string:ohos_lab_read_pasteboard",
             "description": "$string:ohos_desc_read_pasteboard",
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "wearable", "tv", "2in1", "tablet", "car"]
         },
         {
@@ -7049,6 +7068,7 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "label": "$string:ohos_lab_read_write_desktop_directory",
+            "provisionBypassForSideload": true,
             "description": "$string:ohos_desc_read_write_desktop_directory"
         },
         {
@@ -7781,6 +7801,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "label": "$string:ohos_lab_short_term_write_imagevideo",
             "description": "$string:ohos_desc_short_term_write_imagevideo"
         },
@@ -8029,6 +8050,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "tablet", "2in1"]
         },
         {
@@ -8052,6 +8074,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "isKernelEffect": true,
             "hasValue": false
         },
@@ -8114,6 +8137,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "isKernelEffect": true,
             "hasValue": false
         },
@@ -8147,6 +8171,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "isKernelEffect": true
         },
         {
@@ -8296,6 +8321,17 @@
             "availableLevel": "system_basic",
             "availableType": "NORMAL",
             "since": 15,
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"]
+        },
+        {
+            "name": "ohos.permission.ENTERPRISE_MANAGE_DISK",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "ENTERPRISE_NORMAL",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -8611,6 +8647,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["general"]
         },
         {
@@ -8730,6 +8767,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -8964,6 +9002,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "tablet", "2in1"]
         },
         {
@@ -8986,6 +9025,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "tablet", "2in1"]
         },
         {
@@ -9189,6 +9229,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["phone", "2in1", "tablet"]
         },
         {
@@ -9223,6 +9264,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "isKernelEffect": true,
             "deviceTypes": ["2in1"]
         },
@@ -9578,6 +9620,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["tablet", "2in1"]
         },
         {
@@ -9644,6 +9687,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1", "tv"]
         },
         {
@@ -9655,6 +9699,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -9765,6 +9810,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -10378,7 +10424,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -10514,6 +10560,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -10944,6 +10991,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -11195,7 +11243,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "ENTERPRISE_NORMAL",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -11540,6 +11588,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1"],
             "isKernelEffect": true,
             "hasValue": false
@@ -11727,7 +11776,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.0.0",
+            "since": "26.0.1",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12125,7 +12174,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12180,7 +12229,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12511,7 +12560,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12522,7 +12571,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12533,7 +12582,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12544,7 +12593,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12555,7 +12604,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12566,7 +12615,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12599,7 +12648,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_core",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.0.1",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12687,7 +12736,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12720,7 +12769,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12742,7 +12791,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_core",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12830,7 +12879,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "MDM",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12863,7 +12912,7 @@
             "grantMode": "manual_settings",
             "availableLevel": "normal",
             "availableType": "NORMAL",
-            "since": "26.2.0",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": false,
             "distributedSceneEnable": false,
@@ -12874,7 +12923,184 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.2.0",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"]
+        },
+        {
+            "name": "ohos.permission.WINDOW_CAPTURE",
+            "grantMode": "user_grant",
+            "availableLevel": "normal",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"]
+        },
+        {
+            "name": "ohos.permission.MANAGE_CURSOR_STYLE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tv", "2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.USE_ULTRA_FAST_AUDIO_STREAM",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "phone", "tablet"]
+        },
+        {
+            "name": "ohos.permission.DLP_ACTIVE_SECURITY",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.CONTROL_COMPONENT",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.PROMPT_INJECT_DETECTION",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.0.1",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.ALLOW_CROSS_APP_IPC",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "NORMAL",
+            "since": "26.0.1",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"],
+            "hasValue": true
+        },
+        {
+            "name": "ohos.permission.vehicle.AALE_LIGHTRES_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.0.1",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["car"]
+        },
+        {
+            "name": "ohos.permission.vehicle.AALE_AMBIENT_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.0.1",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["car"]
+        },
+        {
+            "name": "ohos.permission.START_HISHELL_TERMINAL",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.EXECUTE_HISHELL_COMMAND",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.MANAGE_DAEMON_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.REGISTER_DAEMON_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "normal",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.USE_DAEMON_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "normal",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.ENTERPRISE_REGISTER_DAEMON_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "MDM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.MANAGE_DATA_ENCRYPTION_POLICY",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "MDM",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
