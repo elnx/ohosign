@@ -8,13 +8,13 @@ import (
 )
 
 const (
-	keyAliasApp        = "oh-app-key"
-	keyAliasProfileDebug  = "openharmony application profile debug"
+	keyAliasApp            = "oh-app-key"
+	keyAliasProfileDebug   = "openharmony application profile debug"
 	keyAliasProfileRelease = "openharmony application profile release"
-	keystoreFile       = "OpenHarmony.p12"
-	keystorePwd        = "123456"
-	keyPwd             = "123456"
-	signAlg            = "SHA256withECDSA"
+	keystoreFile           = "OpenHarmony.p12"
+	keystorePwd            = "123456"
+	keyPwd                 = "123456"
+	signAlg                = "SHA256withECDSA"
 )
 
 func signProfile(profilePath string, outputPath string) error {

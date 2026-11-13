@@ -136,42 +136,42 @@ func adjustCmd() *cobra.Command {
 				}
 			}
 
-		mappedAcls, err := MapPermissionList(acls)
-		if err != nil {
-			return err
-		}
-		mappedAddAcls, err := MapPermissionList(addAcls)
-		if err != nil {
-			return err
-		}
-		mappedRemoveAcls, err := MapPermissionList(removeAcls)
-		if err != nil {
-			return err
-		}
+			mappedAcls, err := MapPermissionList(acls)
+			if err != nil {
+				return err
+			}
+			mappedAddAcls, err := MapPermissionList(addAcls)
+			if err != nil {
+				return err
+			}
+			mappedRemoveAcls, err := MapPermissionList(removeAcls)
+			if err != nil {
+				return err
+			}
 
-		profile, err = AdjustProfile(profile, apl, bundleName, appIdentifier,
-			mappedAcls, mappedAddAcls, mappedRemoveAcls, distributionType,
-			hapPath, moduleJSONPath, profileType)
-		if err != nil {
-			return err
-		}
+			profile, err = AdjustProfile(profile, apl, bundleName, appIdentifier,
+				mappedAcls, mappedAddAcls, mappedRemoveAcls, distributionType,
+				hapPath, moduleJSONPath, profileType)
+			if err != nil {
+				return err
+			}
 
-		outPath := output
-		if outPath == "" {
-			outPath = profilePath
-		}
+			outPath := output
+			if outPath == "" {
+				outPath = profilePath
+			}
 
-		data, err := json.MarshalIndent(profile, "", "    ")
-		if err != nil {
-			return fmt.Errorf("failed to marshal profile: %w", err)
-		}
+			data, err := json.MarshalIndent(profile, "", "    ")
+			if err != nil {
+				return fmt.Errorf("failed to marshal profile: %w", err)
+			}
 
-		if err := os.WriteFile(outPath, data, 0644); err != nil {
-			return fmt.Errorf("failed to write profile: %w", err)
-		}
+			if err := os.WriteFile(outPath, data, 0644); err != nil {
+				return fmt.Errorf("failed to write profile: %w", err)
+			}
 
-		fmt.Printf("Profile adjusted and saved to %s\n", outPath)
-		return nil
+			fmt.Printf("Profile adjusted and saved to %s\n", outPath)
+			return nil
 		},
 	}
 

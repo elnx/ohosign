@@ -27,6 +27,9 @@ make build-all
 # 手动更新权限定义
 make update-perms
 
+# 格式化 Go 代码（gofmt）
+make format
+
 # 清理构建产物
 make clean
 ```

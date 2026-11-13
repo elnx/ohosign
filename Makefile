@@ -6,7 +6,7 @@ DIST := dist
 PERMS_URL := https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json
 PERMS_FILE := resources/permission_definitions.json
 
-.PHONY: all build build-win build-linux build-darwin update-perms clean run test vet help
+.PHONY: all build build-win build-linux build-darwin update-perms format clean run test vet help
 
 all: build
 
@@ -55,6 +55,10 @@ clean:
 run:
 	@go run . $(ARGS)
 
+format:
+	@echo "Formatting Go code..."
+	@gofmt -l -w *.go
+
 test:
 	@go test -v ./...
 
@@ -71,6 +75,7 @@ help:
 	@echo "  update-perms - Fetch latest permission_definitions.json"
 	@echo "  clean        - Remove build artifacts"
 	@echo "  run ARGS=... - Run with arguments"
+	@echo "  format       - Format Go code with gofmt"
 	@echo "  test         - Run tests"
 	@echo "  vet          - Run go vet"
 	@echo "  help         - Show this help"
