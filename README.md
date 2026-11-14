@@ -13,13 +13,16 @@ OpenHarmony HAP 签名工具 - 用于签名和管理 OpenHarmony HAP 包及 prof
 ## 前置条件
 
 - Go 1.25.5+
-- Java 11+（用于调用 hap-sign-tool.jar）
+- 运行期不再需要 Java/JRE；签名逻辑由纯 Go 库 `hapsigntool/` 实现
 
 ## 构建
 
 ```bash
-# 构建当前平台（自动检查并更新权限定义）
+# 构建 ohosign（自动检查并更新权限定义）
 make build
+
+# 构建上游兼容的 hap-sign-tool CLI（纯 Go）
+go build -o dist/hap-sign-tool ./cmd/hap-sign-tool
 
 # 构建所有平台
 make build-all
@@ -137,12 +140,26 @@ ohosign update
 ├── auto_sign.go      # 一键签名工作流
 ├── profile.go        # Profile 解析、调整和 HAP 操作
 ├── permission.go     # 权限定义和映射
-├── java.go           # Java 调用封装
 ├── embed.go          # 嵌入资源管理
+├── hapsigntool/      # 纯 Go 签名库（profile/HAP/codesign/verify/keystore）
+├── cmd/hap-sign-tool/# 上游风格 CLI（sign-profile/sign-app/verify-*）
 ├── resources/        # 嵌入的签名资源
+├── docs/             # 风险与测试记录
 ├── Makefile          # 构建脚本
 └── ohosign.sh        # Shell 包装脚本
 ```
+
+## 纯 Go 签名库
+
+`hapsigntool` 提供：
+
+- `SignProfile` / `VerifyProfileFile`
+- `SignApp` / `VerifyAppFile`
+- `ReadProfileFromHap`
+- `GenerateAppCert`
+- `OpenKeyStore`
+
+兼容性、设备实测与已知风险见 [docs/SIGNING_RISKS.md](docs/SIGNING_RISKS.md)。
 
 ## License
 

@@ -2,9 +2,11 @@ package main
 
 import (
 	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	signtool "github.com/ohosign/ohosign-go/hapsigntool"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -237,23 +239,17 @@ func signProfileWithConfig(profilePath string, outputPath string, cfg AutoSignCo
 		return err
 	}
 
-	jarPath, err := ExtractResource("hap-sign-tool.jar")
-	if err != nil {
-		return err
-	}
-
-	return runJava(jarPath,
-		"sign-profile",
-		"-mode", "localSign",
-		"-keyAlias", cfg.ProfileKeyAlias,
-		"-profileCertFile", certPath,
-		"-inFile", profilePath,
-		"-signAlg", cfg.ProfileSignAlg,
-		"-keystoreFile", keystorePath,
-		"-keystorePwd", cfg.KeystorePwd,
-		"-keyPwd", cfg.ProfileKeyPwd,
-		"-outFile", outputPath,
-	)
+	return signtool.SignProfile(signtool.SignProfileOptions{
+		Mode:            "localSign",
+		KeyAlias:        cfg.ProfileKeyAlias,
+		KeyPwd:          cfg.ProfileKeyPwd,
+		ProfileCertFile: certPath,
+		InFile:          profilePath,
+		OutFile:         outputPath,
+		SignAlg:         cfg.ProfileSignAlg,
+		KeystoreFile:    keystorePath,
+		KeystorePwd:     cfg.KeystorePwd,
+	})
 }
 
 func signAppWithConfig(hapPath string, signedProfilePath string, outputPath string, cfg AutoSignConfig) error {
@@ -266,22 +262,19 @@ func signAppWithConfig(hapPath string, signedProfilePath string, outputPath stri
 		return err
 	}
 
-	jarPath, err := ExtractResource("hap-sign-tool.jar")
-	if err != nil {
-		return err
-	}
-
-	return runJava(jarPath,
-		"sign-app",
-		"-mode", "localSign",
-		"-keystoreFile", keystorePath,
-		"-keystorePwd", cfg.KeystorePwd,
-		"-keyAlias", cfg.AppKeyAlias,
-		"-keyPwd", cfg.AppKeyPwd,
-		"-signAlg", cfg.AppSignAlg,
-		"-profileFile", signedProfilePath,
-		"-appCertFile", appCertPath,
-		"-inFile", hapPath,
-		"-outFile", outputPath,
-	)
+	return signtool.SignApp(signtool.SignAppOptions{
+		Mode:              "localSign",
+		KeyAlias:          cfg.AppKeyAlias,
+		KeyPwd:            cfg.AppKeyPwd,
+		AppCertFile:       appCertPath,
+		ProfileFile:       signedProfilePath,
+		InFile:            hapPath,
+		OutFile:           outputPath,
+		SignAlg:           cfg.AppSignAlg,
+		KeystoreFile:      keystorePath,
+		KeystorePwd:       cfg.KeystorePwd,
+		SignCode:          true,
+		PermSign:          true,
+		CompatibleVersion: 9,
+	})
 }

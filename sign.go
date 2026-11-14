@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	signtool "github.com/ohosign/ohosign-go/hapsigntool"
 )
 
 const (
@@ -49,27 +51,17 @@ func signProfile(profilePath string, outputPath string) error {
 		return err
 	}
 
-	jarPath, err := ExtractResource("hap-sign-tool.jar")
-	if err != nil {
-		return err
-	}
-
-	if err := runJava(jarPath,
-		"sign-profile",
-		"-mode", "localSign",
-		"-keyAlias", keyAlias,
-		"-profileCertFile", certPath,
-		"-inFile", profilePath,
-		"-signAlg", signAlg,
-		"-keystoreFile", keystorePath,
-		"-keystorePwd", keystorePwd,
-		"-keyPwd", keyPwd,
-		"-outFile", outputPath,
-	); err != nil {
-		return fmt.Errorf("sign-profile failed: %w", err)
-	}
-
-	return nil
+	return signtool.SignProfile(signtool.SignProfileOptions{
+		Mode:            "localSign",
+		KeyAlias:        keyAlias,
+		KeyPwd:          keyPwd,
+		ProfileCertFile: certPath,
+		InFile:          profilePath,
+		OutFile:         outputPath,
+		SignAlg:         signAlg,
+		KeystoreFile:    keystorePath,
+		KeystorePwd:     keystorePwd,
+	})
 }
 
 func signApp(hapPath string, signedProfilePath string, outputPath string) error {
@@ -82,28 +74,24 @@ func signApp(hapPath string, signedProfilePath string, outputPath string) error 
 		return err
 	}
 
-	jarPath, err := ExtractResource("hap-sign-tool.jar")
+	err = signtool.SignApp(signtool.SignAppOptions{
+		Mode:              "localSign",
+		KeyAlias:          keyAliasApp,
+		KeyPwd:            keyPwd,
+		AppCertFile:       appCertPath,
+		ProfileFile:       signedProfilePath,
+		InFile:            hapPath,
+		OutFile:           outputPath,
+		SignAlg:           signAlg,
+		KeystoreFile:      keystorePath,
+		KeystorePwd:       keystorePwd,
+		SignCode:          true,
+		PermSign:          true,
+		CompatibleVersion: 9,
+	})
 	if err != nil {
-		return err
-	}
-
-	if err := runJava(jarPath,
-		"sign-app",
-		"-mode", "localSign",
-		"-keyAlias", keyAliasApp,
-		"-appCertFile", appCertPath,
-		"-profileFile", signedProfilePath,
-		"-inFile", hapPath,
-		"-signAlg", signAlg,
-		"-keystoreFile", keystorePath,
-		"-keystorePwd", keystorePwd,
-		"-keyPwd", keyPwd,
-		"-outFile", outputPath,
-		"-signCode", "1",
-	); err != nil {
 		return fmt.Errorf("sign-app failed: %w", err)
 	}
-
 	return nil
 }
 
@@ -121,32 +109,25 @@ func updateCertificate() error {
 		return err
 	}
 
-	jarPath, err := ExtractResource("hap-sign-tool.jar")
-	if err != nil {
-		return err
-	}
-
-	outFile := ""
 	cwd, _ := os.Getwd()
-	outFile = filepath.Join(cwd, "oh_app.cer")
+	outFile := filepath.Join(cwd, "oh_app.cer")
 
-	if err := runJava(jarPath,
-		"generate-app-cert",
-		"-keyAlias", keyAliasApp,
-		"-signAlg", signAlg,
-		"-issuer", "C=CN,O=OpenHarmony,OU=OpenHarmony Team,CN=OpenHarmony Application CA",
-		"-issuerKeyAlias", "openharmony application ca",
-		"-subject", "C=CN,O=OpenHarmony,OU=OpenHarmony Team,CN=OpenHarmony Application Release",
-		"-keystoreFile", keystorePath,
-		"-rootCaCertFile", rootCaPath,
-		"-subCaCertFile", subCaPath,
-		"-validity", "1825",
-		"-keyPwd", keyPwd,
-		"-issuerKeyPwd", keystorePwd,
-		"-keystorePwd", keystorePwd,
-		"-outForm", "certChain",
-		"-outFile", outFile,
-	); err != nil {
+	if err := signtool.GenerateAppCert(signtool.GenerateAppCertOptions{
+		KeyAlias:       keyAliasApp,
+		KeyPwd:         keyPwd,
+		SignAlg:        signAlg,
+		Issuer:         "C=CN,O=OpenHarmony,OU=OpenHarmony Team,CN=OpenHarmony Application CA",
+		IssuerKeyAlias: "openharmony application ca",
+		IssuerKeyPwd:   keystorePwd,
+		Subject:        "C=CN,O=OpenHarmony,OU=OpenHarmony Team,CN=OpenHarmony Application Release",
+		KeystoreFile:   keystorePath,
+		KeystorePwd:    keystorePwd,
+		RootCaCertFile: rootCaPath,
+		SubCaCertFile:  subCaPath,
+		ValidityDays:   1825,
+		OutForm:        "certChain",
+		OutFile:        outFile,
+	}); err != nil {
 		return fmt.Errorf("generate-app-cert failed: %w", err)
 	}
 

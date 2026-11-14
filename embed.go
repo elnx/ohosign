@@ -8,12 +8,12 @@ import (
 	"sync"
 )
 
-//go:embed resources/hap-sign-tool.jar
 //go:embed resources/permission_definitions.json
 //go:embed resources/oh_app.cer
 //go:embed resources/open_app.cer
 //go:embed resources/open_profile.cer
-//go:embed resources/FastDumpHap.class
+//go:embed resources/root_ca.cer
+//go:embed resources/sub_ca.cer
 //go:embed resources/keystore.p12
 //go:embed resources/OpenHarmony.p12
 //go:embed resources/OpenHarmonyProfileRelease.pem

@@ -2,13 +2,18 @@ package main
 
 import (
 	"archive/zip"
+
 	"encoding/json"
 	"fmt"
+	signtool "github.com/ohosign/ohosign-go/hapsigntool"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"time"
+
+	"crypto/x509"
+	"encoding/pem"
 )
 
 var aplLevels = []string{"normal", "system_basic", "system_core"}
@@ -84,117 +89,53 @@ func dumpProfile(hapPath string, outPath string, cerPath string, p7bPath string,
 	if _, err := os.Stat(absHapPath); os.IsNotExist(err) {
 		return nil, fmt.Errorf("hap file %s does not exist", absHapPath)
 	}
-
 	if outPath == "" {
 		outPath = replaceExt(hapPath, ".json")
 	}
 
-	if !verify {
-		tempP7b := "~"
-		tempCer := "~"
-		if cerPath != "" {
-			tempCer = cerPath
-		}
-		if p7bPath != "" {
-			tempP7b = p7bPath
-		}
-
-		jarPath, err := ExtractResource("hap-sign-tool.jar")
+	var content, p7b []byte
+	var certs []*x509.Certificate
+	if verify {
+		res, err := signtool.VerifyAppFile(absHapPath)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("failed to verify hap: %w", err)
 		}
-
-		if err := runFastDumpHap(jarPath, absHapPath, tempP7b, tempCer, outPath); err != nil {
+		content, p7b, certs = res.ProfileContent, res.ProfileP7B, res.Certificates
+	} else {
+		content, p7b, err = signtool.ReadProfileFromHap(absHapPath)
+		if err != nil {
 			return nil, fmt.Errorf("failed to dump signed profile from hap: %w", err)
 		}
-
-		data, err := os.ReadFile(outPath)
-		if err != nil {
-			return nil, fmt.Errorf("failed to read dumped profile: %w", err)
-		}
-
-		var profile Profile
-		if err := json.Unmarshal(data, &profile); err != nil {
-			return nil, fmt.Errorf("failed to parse profile JSON: %w", err)
-		}
-
-		return &profile, nil
 	}
 
-	jarPath, err := ExtractResource("hap-sign-tool.jar")
-	if err != nil {
-		return nil, err
+	var profile Profile
+	if err := json.Unmarshal(content, &profile); err != nil {
+		return nil, fmt.Errorf("failed to parse profile JSON: %w", err)
+	}
+	data, _ := json.MarshalIndent(profile, "", "    ")
+	if err := os.WriteFile(outPath, data, 0644); err != nil {
+		return nil, fmt.Errorf("failed to write profile: %w", err)
 	}
 
-	tempCer := outPath + ".temp.cer"
-	tempP7b := outPath + ".temp.p7b"
-
-	if err := runJava(jarPath, "verify-app", "-inFile", absHapPath, "-outCertChain", tempCer, "-outProfile", tempP7b); err != nil {
-		return nil, fmt.Errorf("failed to dump signed profile from hap: %w", err)
-	}
-
-	p7bData, err := os.ReadFile(tempP7b)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read temp p7b: %w", err)
-	}
-
-	var profile *Profile
-	profileFrom := "none"
-
-	if len(p7bData) > 0 && p7bData[0] == '{' {
-		var p Profile
-		if err := json.Unmarshal(p7bData, &p); err != nil {
-			return nil, fmt.Errorf("failed to parse direct profile JSON: %w", err)
-		}
-		profile = &p
-		profileFrom = "direct"
-	} else {
-		tempJSON := outPath + ".temp.json"
-		if err := runJava(jarPath, "verify-profile", "-inFile", tempP7b, "-outFile", tempJSON); err == nil {
-			jsonData, err := os.ReadFile(tempJSON)
-			if err != nil {
-				return nil, fmt.Errorf("failed to read temp json: %w", err)
-			}
-			var result map[string]any
-			if err := json.Unmarshal(jsonData, &result); err != nil {
-				return nil, fmt.Errorf("failed to parse verify result: %w", err)
-			}
-			if content, ok := result["content"]; ok {
-				contentBytes, _ := json.Marshal(content)
-				var p Profile
-				if err := json.Unmarshal(contentBytes, &p); err != nil {
-					return nil, fmt.Errorf("failed to parse profile from content: %w", err)
-				}
-				profile = &p
-				profileFrom = "cert"
-			}
-			os.Remove(tempJSON)
+	if p7bPath != "" {
+		if err := os.WriteFile(p7bPath, p7b, 0644); err != nil {
+			return nil, err
 		}
 	}
-
-	if profileFrom != "none" {
-		data, _ := json.MarshalIndent(profile, "", "    ")
-		os.WriteFile(outPath, data, 0644)
-		fmt.Printf("Dumped profile to %s\n", outPath)
-	}
-
 	if cerPath != "" {
-		os.Rename(tempCer, cerPath)
-	} else {
-		os.Remove(tempCer)
+		var out []byte
+		if len(certs) == 0 {
+			certs, _ = signtool.ParseCertFile(absHapPath)
+		}
+		for _, c := range certs {
+			out = append(out, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: c.Raw})...)
+		}
+		if err := os.WriteFile(cerPath, out, 0644); err != nil {
+			return nil, err
+		}
 	}
-
-	if p7bPath != "" && profileFrom == "cert" {
-		os.Rename(tempP7b, p7bPath)
-	} else {
-		os.Remove(tempP7b)
-	}
-
-	if profile == nil {
-		return nil, fmt.Errorf("failed to dump profile from hap")
-	}
-
-	return profile, nil
+	fmt.Printf("Dumped profile to %s\n", outPath)
+	return &profile, nil
 }
 
 func fetchBundleNameAndPermissions(hapPath string, moduleJSONPath string) (string, []string, error) {

@@ -13,11 +13,6 @@ var (
 )
 
 func main() {
-	if err := checkJavaAvailable(); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n\n", err)
-		os.Exit(1)
-	}
-
 	rootCmd := &cobra.Command{
 		Use:     "ohosign",
 		Short:   "OpenHarmony signing tool",

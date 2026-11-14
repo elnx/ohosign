@@ -6,7 +6,7 @@ DIST := dist
 PERMS_URL := https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json
 PERMS_FILE := resources/permission_definitions.json
 
-.PHONY: all build build-win build-linux build-darwin update-perms format clean run test vet help
+.PHONY: all build build-win build-linux build-darwin build-sign-tool update-perms format clean run test vet help
 
 all: build
 
@@ -46,6 +46,10 @@ build-darwin: update-perms
 build-all: build-win build-linux build-darwin
 	@echo "All builds completed."
 
+build-sign-tool:
+	@echo "Building hap-sign-tool..."
+	go build $(LDFLAGS) -o $(DIST)/hap-sign-tool ./cmd/hap-sign-tool
+
 clean:
 	@echo "Cleaning up..."
 	rm -rf $(DIST)
@@ -57,7 +61,7 @@ run:
 
 format:
 	@echo "Formatting Go code..."
-	@gofmt -l -w *.go
+	@gofmt -l -w *.go hapsigntool/*.go cmd/hap-sign-tool/*.go
 
 test:
 	@go test -v ./...
