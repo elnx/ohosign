@@ -166,6 +166,23 @@ ohosign update
 
 兼容性、设备实测与已知风险见 [docs/SIGNING_RISKS.md](docs/SIGNING_RISKS.md)。
 
+## 签名密钥与证书
+
+`resources/` 下的密钥库包含**明文可用的私钥**，密码固定为 `123456`：
+
+| 文件 | 内容 | 用途 |
+|---|---|---|
+| `OpenHarmony.p12` | OpenHarmony 上游公开测试密钥库：Root CA、Application CA、application release、profile debug/release 等私钥 | 本仓库签发的证书链到上游公开测试根 |
+| `keystore.p12` | 工具内置测试密钥库：`open_app`、`open_profile` 等私钥 | `auto`/`sign` 的默认签名密钥 |
+| `*.cer` / `*.pem` | 上述密钥对应的公开证书与证书链（不含私钥） | profile/HAP 签名链 |
+
+注意：
+
+- 这些私钥来自 OpenHarmony 上游公开测试材料，不是本仓库的机密；如被 secret scanning 标记，属于已知公开测试密钥，可按误报处理或加入允许列表。
+- 它们只用于开发与测试。任何人持这些私钥都能签发链到 OpenHarmony 测试根的证书，因此用其签名的产物不具备生产信任价值。
+- 生产或企业分发签名请通过 `--keystore`、`--store-pwd`、`--key-pwd` 指定自管密钥，并妥善保护私钥。
+- 相关风险说明见 [docs/SIGNING_RISKS.md](docs/SIGNING_RISKS.md) 的 R8、R9。
+
 ## License
 
-MIT
+本项目采用 [MIT License](LICENSE)。
