@@ -18,26 +18,31 @@ OpenHarmony HAP 签名工具 - 用于签名和管理 OpenHarmony HAP 包及 prof
 ## 构建
 
 ```bash
-# 构建 ohosign（自动检查并更新权限定义）
+# 构建 ohosign（当前平台）→ bin/ohosign
 make build
 
-# 构建上游兼容的 hap-sign-tool CLI（纯 Go）
-go build -o dist/hap-sign-tool ./cmd/hap-sign-tool
+# 交叉编译所有平台 → dist/
+make dist        # 等价于 make linux darwin windows
 
-# 构建所有平台
-make build-all
+# 单独交叉编译
+make linux       # dist/ohosign-linux-amd64
+make darwin      # dist/ohosign-darwin-amd64, dist/ohosign-darwin-arm64
+make windows     # dist/ohosign-windows-amd64.exe
 
-# 手动更新权限定义
+# 构建上游兼容的 hap-sign-tool CLI（纯 Go）→ bin/hap-sign-tool
+make sign-tool
+
+# 更新权限定义（需要时手动执行）
 make update-perms
 
 # 格式化 Go 代码（gofmt）
-make format
+make fmt
 
 # 清理构建产物
 make clean
 ```
 
-构建产物位于 `dist/` 目录。`make build` 会从 OpenHarmony 上游拉取最新的 `permission_definitions.json`，与本地比较后按需更新。
+构建产物：本机构建在 `bin/`，交叉编译在 `dist/`。版本号取自 `git describe --tags --always --dirty`（可用 `make VERSION=...` 覆盖），通过 `-X main.version` 注入。`make build` / `make dist` 会先执行 `update-perms`：从 OpenHarmony 上游拉取 `permission_definitions.json`，与本地比较后按需更新（`make dist` 只拉一次）；上游不可达时打印警告并沿用现有文件。
 
 ## 使用方法
 

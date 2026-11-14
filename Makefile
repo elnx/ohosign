@@ -1,14 +1,29 @@
-BINARY_NAME := ohosign
-VERSION := 1.0.0
-LDFLAGS := -ldflags="-s -w -X main.version=$(VERSION)"
-DIST := dist
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+LDFLAGS := -s -w -X main.version=$(VERSION)
+BIN := ohosign
 
 PERMS_URL := https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json
 PERMS_FILE := resources/permission_definitions.json
 
-.PHONY: all build build-win build-linux build-darwin build-sign-tool update-perms format clean run test vet help
+.PHONY: all build run test vet fmt update-perms sign-tool dist linux darwin windows clean help
 
 all: build
+
+build: update-perms
+	@mkdir -p bin
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/$(BIN) .
+
+run:
+	go run . $(ARGS)
+
+test:
+	go test ./...
+
+vet:
+	go vet ./...
+
+fmt:
+	gofmt -w $$(find . -name '*.go' -not -path './vendor/*')
 
 update-perms:
 	@echo "Checking permission definitions..."
@@ -27,59 +42,40 @@ update-perms:
 	fi; \
 	rm -f $$tmp
 
-build: update-perms
-	@echo "Building for current OS..."
-	go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME) .
+sign-tool:
+	@mkdir -p bin
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/hap-sign-tool ./cmd/hap-sign-tool
 
-build-win: update-perms
-	@echo "Building for Windows amd64..."
-	GOOS=windows GOARCH=amd64 go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME).exe .
+dist: update-perms
+	@$(MAKE) --no-print-directory linux darwin windows
 
-build-linux: update-perms
-	@echo "Building for Linux amd64..."
-	GOOS=linux GOARCH=amd64 go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME)-linux .
+linux:
+	@mkdir -p dist
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-amd64 .
 
-build-darwin: update-perms
-	@echo "Building for macOS amd64..."
-	GOOS=darwin GOARCH=amd64 go build $(LDFLAGS) -o $(DIST)/$(BINARY_NAME)-darwin .
+darwin:
+	@mkdir -p dist
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-amd64 .
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-arm64 .
 
-build-all: build-win build-linux build-darwin
-	@echo "All builds completed."
-
-build-sign-tool:
-	@echo "Building hap-sign-tool..."
-	go build $(LDFLAGS) -o $(DIST)/hap-sign-tool ./cmd/hap-sign-tool
+windows:
+	@mkdir -p dist
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-amd64.exe .
 
 clean:
-	@echo "Cleaning up..."
-	rm -rf $(DIST)
-	rm -f *-signed.hap *-profile.json *-profile.p7b out.hap
-	@echo "Cleaned."
-
-run:
-	@go run . $(ARGS)
-
-format:
-	@echo "Formatting Go code..."
-	@gofmt -l -w *.go hapsigntool/*.go cmd/hap-sign-tool/*.go
-
-test:
-	@go test -v ./...
-
-vet:
-	@go vet ./...
+	rm -rf bin dist
 
 help:
 	@echo "Available targets:"
-	@echo "  build        - Update perms + build for current OS"
-	@echo "  build-win    - Update perms + build for Windows amd64"
-	@echo "  build-linux  - Update perms + build for Linux amd64"
-	@echo "  build-darwin - Update perms + build for macOS amd64"
-	@echo "  build-all    - Build for all platforms"
+	@echo "  build        - Update perms + build ohosign into bin/"
+	@echo "  dist         - Update perms + cross-build all platforms into dist/"
+	@echo "  linux        - Build linux/amd64"
+	@echo "  darwin       - Build darwin/amd64 and darwin/arm64"
+	@echo "  windows      - Build windows/amd64"
+	@echo "  sign-tool    - Build the hap-sign-tool CLI into bin/"
 	@echo "  update-perms - Fetch latest permission_definitions.json"
-	@echo "  clean        - Remove build artifacts"
+	@echo "  clean        - Remove bin/ and dist/"
 	@echo "  run ARGS=... - Run with arguments"
-	@echo "  format       - Format Go code with gofmt"
+	@echo "  fmt          - Format Go code with gofmt"
 	@echo "  test         - Run tests"
 	@echo "  vet          - Run go vet"
-	@echo "  help         - Show this help"

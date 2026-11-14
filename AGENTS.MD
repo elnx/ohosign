@@ -42,10 +42,13 @@ AdjustProfile 处理权限的规则（对齐 OHOS `permission_manager.cpp` 的 `
 ## 构建
 
 ```bash
-make build          # 当前平台（自动检查并更新权限定义）
-make build-all      # 全平台
-make update-perms   # 手动更新权限定义
+make build          # 更新权限定义 + 当前平台 → bin/ohosign
+make dist           # 更新权限定义 + 交叉编译 linux/darwin/windows → dist/
+make sign-tool      # hap-sign-tool CLI → bin/hap-sign-tool
+make update-perms   # 单独刷新权限定义（build/dist 已自动执行）
 make run ARGS="..." # 直接运行
+make fmt            # gofmt
+make clean          # 删除 bin/ 和 dist/
 ```
 
 ## 嵌入资源

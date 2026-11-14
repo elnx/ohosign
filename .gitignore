@@ -1,4 +1,5 @@
 # Build outputs
+bin/
 dist/
 
 # Go
