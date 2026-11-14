@@ -14,10 +14,20 @@ Thumbs.db
 # Temp files generated during signing
 *.tmp
 *.temp
-*-signed.hap
+*.hap
+*.temp.json
 *-profile.json
 *-profile.p7b
 out.hap
+
+# Local run artifacts
+.ohosign_cache/
+tmp/
+/ohosign
+custom_profile.json
+/resources/resources
+/resources/evil_app.cer
+/resources/*-signed.json
 
 # IDE
 .vscode/
