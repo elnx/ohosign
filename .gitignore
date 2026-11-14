@@ -15,6 +15,7 @@ Thumbs.db
 *.tmp
 *.temp
 *.hap
+!hapsigntool/testdata/*.hap
 *.temp.json
 *-profile.json
 *-profile.p7b

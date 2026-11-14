@@ -43,6 +43,7 @@ func TestSignHapJavaVerify(t *testing.T) {
 	}
 	jar := filepath.Join("..", "resources", "hap-sign-tool.jar")
 	dir := t.TempDir()
+	hapIn := filepath.Join("testdata", "small.hap")
 	profileIn := filepath.Join(dir, "profile.json")
 	if err := os.WriteFile(profileIn, testProfile(t), 0o644); err != nil {
 		t.Fatal(err)
@@ -69,7 +70,7 @@ func TestSignHapJavaVerify(t *testing.T) {
 			KeyPwd:       "123456",
 			AppCertFile:  filepath.Join("..", "resources", "open_app.cer"),
 			ProfileFile:  profileP7b,
-			InFile:       filepath.Join("..", "zxc.hap"),
+			InFile:       hapIn,
 			OutFile:      out,
 			SignAlg:      "SHA256withECDSA",
 			KeystoreFile: filepath.Join("..", "resources", "keystore.p12"),
@@ -99,7 +100,7 @@ func TestSignHapJavaVerify(t *testing.T) {
 		"-keyPwd", "123456",
 		"-appCertFile", filepath.Join("..", "resources", "open_app.cer"),
 		"-profileFile", profileP7b,
-		"-inFile", filepath.Join("..", "zxc.hap"),
+		"-inFile", hapIn,
 		"-signAlg", "SHA256withECDSA",
 		"-keystoreFile", filepath.Join("..", "resources", "keystore.p12"),
 		"-keystorePwd", "123456",
@@ -121,7 +122,7 @@ func TestSignHapJavaVerify(t *testing.T) {
 		KeyPwd:       "123456",
 		AppCertFile:  filepath.Join("..", "resources", "open_app.cer"),
 		ProfileFile:  profileP7b,
-		InFile:       filepath.Join("..", "zxc.hap"),
+		InFile:       hapIn,
 		OutFile:      goSigned,
 		SignAlg:      "SHA256withECDSA",
 		KeystoreFile: filepath.Join("..", "resources", "keystore.p12"),
