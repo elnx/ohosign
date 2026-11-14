@@ -45,20 +45,17 @@ func buildMerkleTree(data []byte) (tree, root []byte) {
 	levels := merkleLevelSizes(size)
 	n := len(levels)
 	offsets := make([]int64, n+1)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		offsets[i+1] = offsets[i] + levels[n-1-i]
 	}
 	buf := make([]byte, offsets[n])
 	// Leaf hashes.
 	leafStart := offsets[n-1]
 	chunks := (size + fsVerityPageSize - 1) / fsVerityPageSize
-	for i := int64(0); i < chunks; i++ {
+	for i := range chunks {
 		page := make([]byte, fsVerityPageSize)
 		start := i * fsVerityPageSize
-		end := start + fsVerityPageSize
-		if end > size {
-			end = size
-		}
+		end := min(start+fsVerityPageSize, size)
 		copy(page, data[start:end])
 		sum := sha256.Sum256(page)
 		copy(buf[leafStart+i*fsVerityHashLen:], sum[:])

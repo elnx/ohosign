@@ -114,7 +114,7 @@ func verifyCodeSignProperty(value, hapData []byte) ([]string, error) {
 		return nil, fmt.Errorf("invalid segment count")
 	}
 	segments := make(map[uint32][]byte)
-	for i := 0; i < segNum; i++ {
+	for i := range segNum {
 		p := codeSignHeaderSize + i*segmentHeaderSize
 		if p+12 > len(csb) {
 			return nil, fmt.Errorf("segment header out of range")
@@ -185,7 +185,7 @@ func verifyCodeSignProperty(value, hapData []byte) ([]string, error) {
 		if count < 0 || count > 1<<20 {
 			return nil, fmt.Errorf("invalid native lib count")
 		}
-		for i := 0; i < count; i++ {
+		for i := range count {
 			p := 12 + i*nativePosSize
 			if p+16 > len(nativeSeg) {
 				return nil, fmt.Errorf("native lib position out of range")
@@ -249,7 +249,7 @@ func parseSignInfo(b []byte) (*parsedSignInfo, error) {
 		return nil, fmt.Errorf("invalid extension offset")
 	}
 	off := extOffset
-	for i := 0; i < extNum; i++ {
+	for range extNum {
 		if off+8 > len(b) {
 			return nil, fmt.Errorf("extension out of range")
 		}
@@ -328,7 +328,7 @@ func parseSigningBlock(b []byte) ([]optionalBlock, []byte, error) {
 	}
 	var blocks []optionalBlock
 	var sig []byte
-	for i := 0; i < count; i++ {
+	for i := range count {
 		p := i * 12
 		typ := binary.LittleEndian.Uint32(b[p:])
 		length := int(binary.LittleEndian.Uint32(b[p+4:]))

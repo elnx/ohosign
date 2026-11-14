@@ -114,7 +114,7 @@ func GenerateAppCert(o GenerateAppCertOptions) error {
 
 func parseSubject(s string) (pkix.Name, error) {
 	var name pkix.Name
-	for _, part := range strings.Split(s, ",") {
+	for part := range strings.SplitSeq(s, ",") {
 		kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
 		if len(kv) != 2 {
 			return name, fmt.Errorf("invalid subject component %q", part)

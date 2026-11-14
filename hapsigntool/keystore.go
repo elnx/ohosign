@@ -451,7 +451,7 @@ func pkcs12KDF(h func() hash.Hash, salt, password []byte, iterations int, id byt
 	c := (size + u - 1) / u
 	a := make([]byte, c*u)
 	one := big.NewInt(1)
-	for n := 0; n < c; n++ {
+	for n := range c {
 		sum := h()
 		sum.Write(d)
 		sum.Write(i)

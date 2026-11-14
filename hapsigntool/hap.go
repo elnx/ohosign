@@ -295,10 +295,7 @@ func computeContentDigest(contents [][]byte, blocks []optionalBlock) []byte {
 	chunkDigests := make([]byte, 0, chunkCount*32)
 	for _, content := range contents {
 		for off := 0; off < len(content); off += chunkSize {
-			end := off + chunkSize
-			if end > len(content) {
-				end = len(content)
-			}
+			end := min(off+chunkSize, len(content))
 			ch := sha256.New()
 			var prefix [5]byte
 			prefix[0] = 0xA5

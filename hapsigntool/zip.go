@@ -304,10 +304,7 @@ func (c *countWriter) Write(p []byte) (int, error) {
 }
 
 func findEOCD(data []byte) (int, error) {
-	min := len(data) - 22 - 65535
-	if min < 0 {
-		min = 0
-	}
+	min := max(len(data)-22-65535, 0)
 	for i := len(data) - 22; i >= min; i-- {
 		if binary.LittleEndian.Uint32(data[i:]) != 0x06054b50 {
 			continue
