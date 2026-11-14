@@ -38,11 +38,16 @@ make update-perms
 # 格式化 Go 代码（gofmt）
 make fmt
 
+# 启用 git hooks（提交前对暂存的 Go 变更执行 go fix）
+make hooks
+
 # 清理构建产物
 make clean
 ```
 
 构建产物：本机构建在 `bin/`，交叉编译在 `dist/`。版本号取自 `git describe --tags --always --dirty`（可用 `make VERSION=...` 覆盖），通过 `-X main.version` 注入。`make build` / `make dist` 会先执行 `update-perms`：从 OpenHarmony 上游拉取 `permission_definitions.json`，与本地比较后按需更新（`make dist` 只拉一次）；上游不可达时打印警告并沿用现有文件。
+
+`make hooks` 将 `core.hooksPath` 指向 `.githooks`。之后每次 commit 前会对暂存的 Go 变更运行 `go fix ./...`，并把结果自动加入本次提交；若存在未暂存的 Go 修改则拒绝提交，避免把无关改动混入。克隆仓库后需手动执行一次 `make hooks`（该配置不会被 git 跟踪）。
 
 ## 使用方法
 

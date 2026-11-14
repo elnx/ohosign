@@ -5,7 +5,7 @@ BIN := ohosign
 PERMS_URL := https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json
 PERMS_FILE := resources/permission_definitions.json
 
-.PHONY: all build run test vet fmt update-perms sign-tool dist linux darwin windows clean help
+.PHONY: all build run test vet fmt update-perms sign-tool dist linux darwin windows hooks clean help
 
 all: build
 
@@ -62,6 +62,10 @@ windows:
 	@mkdir -p dist
 	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-amd64.exe .
 
+hooks:
+	git config core.hooksPath .githooks
+	@echo "Git hooks enabled: commits run go fix on staged Go changes."
+
 clean:
 	rm -rf bin dist
 
@@ -75,6 +79,7 @@ help:
 	@echo "  sign-tool    - Build the hap-sign-tool CLI into bin/"
 	@echo "  update-perms - Fetch latest permission_definitions.json"
 	@echo "  clean        - Remove bin/ and dist/"
+	@echo "  hooks        - Enable git hooks (go fix before commit)"
 	@echo "  run ARGS=... - Run with arguments"
 	@echo "  fmt          - Format Go code with gofmt"
 	@echo "  test         - Run tests"

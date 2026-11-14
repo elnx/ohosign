@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACM -- '*.go')
+[ -n "$staged" ] || exit 0
+
+unstaged=$(git diff --name-only -- '*.go')
+if [ -n "$unstaged" ]; then
+	echo "pre-commit: unstaged Go changes present; commit or stash them first:" >&2
+	echo "$unstaged" >&2
+	exit 1
+fi
+
+go fix ./...
+
+if ! git diff --quiet -- '*.go'; then
+	git add -u -- '*.go'
+	echo "pre-commit: applied go fix and staged the updates" >&2
+fi
