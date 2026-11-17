@@ -8806,6 +8806,17 @@
             "deviceTypes": ["2in1"]
         },
         {
+            "name": "ohos.permission.SUPPORT_APP_SERVICE_EXTENSION_ADVANCED",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "MDM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1", "tablet"]
+        },
+        {
             "name": "ohos.permission.GET_ENTERPRISE_CONFIG",
             "grantMode": "system_grant",
             "availableLevel": "normal",
@@ -10442,6 +10453,18 @@
             "deviceTypes": ["general"]
         },
         {
+            "name": "ohos.permission.kernel.FILEGUARD_RWDEV",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SERVICE",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "isKernelEffect": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"]
+        },
+        {
             "name": "ohos.permission.ACCESS_SHARED_FILE",
             "grantMode": "system_grant",
             "availableLevel": "system_core",
@@ -10672,6 +10695,17 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "deviceTypes": ["2in1", "car", "phone", "tablet", "tv", "wearable"]
+        },
+        {
+            "name": "ohos.permission.ACCESS_PUBLIC_FUNCTION",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"]
         },
         {
             "name": "ohos.permission.START_ABILITY_TO_PAGE",
@@ -12026,6 +12060,28 @@
             "distributedSceneEnable": false,
             "deviceTypes": ["car"]
         },
+		{
+			"name": "ohos.permission.vehicle.MMA_OCCUPANT",
+			"grantMode": "system_grant",
+			"availableLevel": "system_basic",
+			"availableType": "SYSTEM",
+			"since": "26.0.1",
+			"deprecated": "",
+			"provisionEnable": true,
+			"distributedSceneEnable": false,
+			"deviceTypes": ["car"]
+		},
+		{
+			"name": "ohos.permission.vehicle.MMA_CARSTATUS",
+			"grantMode": "system_grant",
+			"availableLevel": "system_basic",
+			"availableType": "SYSTEM",
+			"since": "26.0.1",
+			"deprecated": "",
+			"provisionEnable": true,
+			"distributedSceneEnable": false,
+			"deviceTypes": ["car"]
+		},
         {
             "name": "ohos.permission.MUTE_VOIP_CAPTURE",
             "grantMode": "system_grant",
@@ -12178,6 +12234,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "isKernelEffect": true,
             "deviceTypes": ["2in1"]
         },
         {
@@ -13061,6 +13118,17 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.ACCESS_INSTANTSHARE_RECOMMEND_DATA",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "phone", "tv", "tablet"]
         },
         {
             "name": "ohos.permission.REGISTER_DAEMON_SERVICE",
