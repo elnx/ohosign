@@ -88,6 +88,8 @@ OpenHarmony 上游 `OpenHarmony.p12` 以密码 `123456` 公开 Root CA、Applica
 
 `auto` 生成的 profile 内嵌 `open_app.cer` 整条 PEM 链，并使用 `open_app` 私钥签名 HAP。若替换 `keystore.p12` 或证书，需保证 profile 的 `distribution-certificate` 与 `appCertFile` 公钥一致，否则 `sign-app` 会拒绝。
 
+`sign profile`/`sign hap` 与 `auto` 使用同一签名身份：`open_profile` 签 profile、`open_app` 签 HAP；profile 类型（debug/release）不影响密钥选择，debug profile 的设备安装验证见第 2 节。
+
 ### R10. 内存占用
 
 签名/验签会整体读入 HAP；超大 HAP 的内存占用与文件大小同阶。当前工具定位是开发/测试签名，未做流式处理。

@@ -225,7 +225,15 @@ This is the "arbitrary sign" workflow - just provide an unsigned HAP.
 
 The app-identifier of the generated profile is taken from the HAP's existing
 profile when present, otherwise derived from the bundle name, so re-signing the
-same app always yields the same appIdentifier.`,
+same app always yields the same appIdentifier.
+
+Environment variables read only by this command:
+  OHOSIGN_APL          initial bundle-info.apl (default: normal); when
+                       OHOSIGN_APP_FEATURE is unset, app-feature follows it
+                       (normal => hos_normal_app, otherwise hos_system_app)
+  OHOSIGN_APP_FEATURE  overrides bundle-info.app-feature
+
+AdjustProfile may still raise apl when the requested permissions require it.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			hapPath := args[0]
@@ -367,7 +375,7 @@ func signProfileCmd() *cobra.Command {
 				}
 			}
 
-			if err := signProfile(profilePath, outputPath); err != nil {
+			if err := signProfileWithConfig(profilePath, outputPath, DefaultAutoSignConfig()); err != nil {
 				return err
 			}
 
@@ -419,6 +427,7 @@ func signHapCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			hapPath := args[0]
+			cfg := DefaultAutoSignConfig()
 
 			if profilePath == "" && !dump {
 				return fmt.Errorf("--profile-path or --dump must be set for signing hap")
@@ -444,6 +453,11 @@ func signHapCmd() *cobra.Command {
 					return err
 				}
 				cleanProfilePath = true
+			}
+
+			appCert, err := loadAppCertPEM(cfg.AppCertFile)
+			if err != nil {
+				return err
 			}
 
 			if dump || apl != "" || bundleName != "" || appIdentifier != "" ||
@@ -489,6 +503,7 @@ func signHapCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				alignProfileAppCert(adjProfile, appCert)
 
 				data, err := json.MarshalIndent(adjProfile, "", "    ")
 				if err != nil {
@@ -499,13 +514,19 @@ func signHapCmd() *cobra.Command {
 				}
 			}
 
+			signProfilePath, cleanupSignProfile, err := alignedProfileFile(profilePath, appCert)
+			if err != nil {
+				return err
+			}
+			defer cleanupSignProfile()
+
 			fmt.Println("Signing profile...")
-			if err := signProfile(profilePath, signedProfilePath); err != nil {
+			if err := signProfileWithConfig(signProfilePath, signedProfilePath, cfg); err != nil {
 				return err
 			}
 
 			fmt.Println("Signing HAP...")
-			if err := signApp(hapPath, signedProfilePath, outputPath); err != nil {
+			if err := signAppWithConfig(hapPath, signedProfilePath, outputPath, cfg); err != nil {
 				return err
 			}
 

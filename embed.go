@@ -16,8 +16,6 @@ import (
 //go:embed resources/sub_ca.cer
 //go:embed resources/keystore.p12
 //go:embed resources/OpenHarmony.p12
-//go:embed resources/OpenHarmonyProfileRelease.pem
-//go:embed resources/OpenHarmonyProfileDebug.pem
 var resFS embed.FS
 
 var (

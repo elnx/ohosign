@@ -218,6 +218,13 @@ func aplIndex(apl string) int {
 	return 0
 }
 
+func appFeatureForApl(apl string) string {
+	if apl == "normal" {
+		return "hos_normal_app"
+	}
+	return "hos_system_app"
+}
+
 func AdjustProfile(profile *Profile, apl string, bundleName string, appIdentifier string,
 	acls []string, addAcls []string, removeAcls []string, distributionType string,
 	hapPath string, moduleJSONPath string, profileType string) (*Profile, error) {
@@ -227,11 +234,7 @@ func AdjustProfile(profile *Profile, apl string, bundleName string, appIdentifie
 	}
 	if apl != "" {
 		profile.BundleInfo.Apl = apl
-		if apl == "normal" {
-			profile.BundleInfo.AppFeature = "hos_normal_app"
-		} else {
-			profile.BundleInfo.AppFeature = "hos_system_app"
-		}
+		profile.BundleInfo.AppFeature = appFeatureForApl(apl)
 	}
 	if distributionType != "" {
 		profile.AppDistributionType = distributionType

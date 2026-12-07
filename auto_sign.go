@@ -68,7 +68,7 @@ func AutoSignHap(hapPath string, outputPath string, cfg AutoSignConfig, keepTemp
 
 	fmt.Println("[2/5] Generating profile.json")
 	profilePath := filepath.Join(workDir, nameWithoutExt+"-profile.json")
-	if err := generateProfile(profilePath, bundleName, perms, appIdentifier); err != nil {
+	if err := generateProfile(profilePath, bundleName, perms, appIdentifier, cfg.AppCertFile); err != nil {
 		return fmt.Errorf("failed to generate profile: %w", err)
 	}
 
@@ -99,18 +99,11 @@ func AutoSignHap(hapPath string, outputPath string, cfg AutoSignConfig, keepTemp
 	return nil
 }
 
-func generateProfile(profilePath string, bundleName string, perms []string, appIdentifier string) error {
-	appCertPath, err := ExtractResource("open_app.cer")
+func generateProfile(profilePath string, bundleName string, perms []string, appIdentifier string, appCertFile string) error {
+	appCertStr, err := loadAppCertPEM(appCertFile)
 	if err != nil {
-		return fmt.Errorf("open_app.cer not found: %w", err)
+		return err
 	}
-	appCertData, err := os.ReadFile(appCertPath)
-	if err != nil {
-		return fmt.Errorf("failed to read open_app.cer: %w", err)
-	}
-	appCertStr := string(appCertData)
-	appCertStr = strings.ReplaceAll(appCertStr, "\r\n", "\n")
-	appCertStr = strings.TrimSpace(appCertStr) + "\n"
 
 	profile := &Profile{
 		Type: "release",
@@ -132,17 +125,21 @@ func generateProfile(profilePath string, bundleName string, perms []string, appI
 		},
 	}
 
+	// Only the auto workflow reads these; commands that sign caller-supplied
+	// profiles leave the values untouched.
+	if v := os.Getenv("OHOSIGN_APL"); v != "" {
+		profile.BundleInfo.Apl = v
+		profile.BundleInfo.AppFeature = appFeatureForApl(v)
+	}
+	if v := os.Getenv("OHOSIGN_APP_FEATURE"); v != "" {
+		profile.BundleInfo.AppFeature = v
+	}
 	profile, err = AdjustProfile(profile, "", "", "", perms, nil, nil, "", "", "", "")
 	if err != nil {
 		return fmt.Errorf("failed to adjust profile: %w", err)
 	}
 
-	if profile.Type == "debug" {
-		profile.BundleInfo.DevelopmentCertificate = appCertStr
-		profile.BundleInfo.DistributionCertificate = ""
-	} else {
-		profile.BundleInfo.DistributionCertificate = appCertStr
-	}
+	alignProfileAppCert(profile, appCertStr)
 
 	profileMap := map[string]any{
 		"version-name":          "2.0.0",
@@ -170,6 +167,111 @@ func generateProfile(profilePath string, bundleName string, perms []string, appI
 	}
 
 	return os.WriteFile(profilePath, data, 0644)
+}
+
+// loadAppCertPEM reads the certificate chain that signs HAPs from an embedded
+// resource, normalised to the form stored in provisioning profiles.
+func loadAppCertPEM(certFile string) (string, error) {
+	certPath, err := ExtractResource(certFile)
+	if err != nil {
+		return "", fmt.Errorf("%s not found: %w", certFile, err)
+	}
+	data, err := os.ReadFile(certPath)
+	if err != nil {
+		return "", fmt.Errorf("failed to read %s: %w", certFile, err)
+	}
+	text := strings.ReplaceAll(string(data), "\r\n", "\n")
+	return strings.TrimSpace(text) + "\n", nil
+}
+
+// alignProfileAppCert points the bundle-info certificate at the certificate
+// that signs the HAP, so SignApp accepts the profile.
+func alignProfileAppCert(profile *Profile, appCert string) {
+	if profile.Type == "debug" {
+		profile.BundleInfo.DevelopmentCertificate = appCert
+		profile.BundleInfo.DistributionCertificate = ""
+		return
+	}
+	profile.BundleInfo.DistributionCertificate = appCert
+	profile.BundleInfo.DevelopmentCertificate = ""
+}
+
+// alignedProfileFile returns a profile file whose bundle-info certificate
+// matches appCert. An already matching input is returned unchanged; otherwise
+// a rewritten temporary copy is created and its cleanup is returned.
+func alignedProfileFile(profilePath string, appCert string) (string, func(), error) {
+	data, err := os.ReadFile(profilePath)
+	if err != nil {
+		return "", nil, fmt.Errorf("failed to read profile: %w", err)
+	}
+
+	var probe struct {
+		Type       string `json:"type"`
+		BundleInfo struct {
+			Development  string `json:"development-certificate"`
+			Distribution string `json:"distribution-certificate"`
+		} `json:"bundle-info"`
+	}
+	if err := json.Unmarshal(data, &probe); err != nil {
+		return "", nil, fmt.Errorf("failed to parse profile: %w", err)
+	}
+	if probe.Type == "debug" {
+		if probe.BundleInfo.Development == appCert && probe.BundleInfo.Distribution == "" {
+			return profilePath, func() {}, nil
+		}
+	} else if probe.BundleInfo.Distribution == appCert {
+		return profilePath, func() {}, nil
+	}
+
+	// Patch the JSON instead of round-tripping it through Profile, which
+	// would drop fields this tool does not model (uuid, version-*, ...).
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return "", nil, fmt.Errorf("failed to parse profile: %w", err)
+	}
+	bundleInfo := map[string]json.RawMessage{}
+	if raw, ok := doc["bundle-info"]; ok {
+		if err := json.Unmarshal(raw, &bundleInfo); err != nil {
+			return "", nil, fmt.Errorf("failed to parse bundle-info: %w", err)
+		}
+	}
+	certJSON, err := json.Marshal(appCert)
+	if err != nil {
+		return "", nil, err
+	}
+	if probe.Type == "debug" {
+		bundleInfo["development-certificate"] = certJSON
+		delete(bundleInfo, "distribution-certificate")
+	} else {
+		bundleInfo["distribution-certificate"] = certJSON
+		delete(bundleInfo, "development-certificate")
+	}
+	rawBundleInfo, err := json.Marshal(bundleInfo)
+	if err != nil {
+		return "", nil, err
+	}
+	doc["bundle-info"] = rawBundleInfo
+	out, err := json.MarshalIndent(doc, "", "    ")
+	if err != nil {
+		return "", nil, fmt.Errorf("failed to marshal profile: %w", err)
+	}
+
+	tmp, err := os.CreateTemp("", "ohosign-profile-*.json")
+	if err != nil {
+		return "", nil, err
+	}
+	name := tmp.Name()
+	cleanup := func() { os.Remove(name) }
+	if _, err := tmp.Write(out); err != nil {
+		tmp.Close()
+		cleanup()
+		return "", nil, err
+	}
+	if err := tmp.Close(); err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	return name, cleanup, nil
 }
 
 func resolveAppIdentifier(hapPath string, bundleName string, explicit string) string {
