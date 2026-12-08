@@ -1212,6 +1212,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "isKernelEffect": true,
             "deviceTypes": ["2in1"]
         },
@@ -4956,11 +4957,12 @@
             "name": "ohos.permission.GET_SUSPEND_STATE",
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
-            "availableType": "SERVICE",
-            "since": 11,
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": false,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tv", "2in1", "tablet", "car", "wearable"]
         },
         {
             "name": "ohos.permission.MANAGE_APP_BOOT_INTERNAL",
@@ -10628,7 +10630,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "2in1", "tablet"]
+            "deviceTypes": ["phone", "2in1", "tablet", "car"]
         },
         {
             "name": "ohos.permission.QUERY_PUBLIC_CLI_TOOL",
@@ -10650,7 +10652,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "2in1", "tablet"]
+            "deviceTypes": ["phone", "2in1", "tablet", "car"]
         },
         {
             "name": "ohos.permission.EXEC_PUBLIC_CLI_TOOL",
@@ -10672,7 +10674,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "2in1", "tablet"]
+            "deviceTypes": ["phone", "2in1", "tablet", "car"]
         },
         {
             "name": "ohos.permission.MODIFY_AGENT_CARD",
@@ -10727,7 +10729,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": true,
-            "deviceTypes": ["phone"]
+            "deviceTypes": ["phone", "tablet"]
         },
         {
             "name": "ohos.permission.EXEMPT_MOTION_SENSORS_RESTRICTION",
@@ -11540,7 +11542,7 @@
             "name": "ohos.permission.vehicle.CAR_CONTROL",
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
-            "availableType": "NORMAL",
+            "availableType": "SYSTEM",
             "since": "26.0.1",
             "deprecated": "",
             "provisionEnable": true,
@@ -12197,7 +12199,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.0.1",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12286,7 +12288,7 @@
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
-            "since": "26.1.0",
+            "since": "26.0.1",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
@@ -12301,6 +12303,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
             "deviceTypes": ["2in1", "tablet"]
         },
         {
@@ -12987,6 +12990,17 @@
             "deviceTypes": ["2in1"]
         },
         {
+            "name": "ohos.permission.REGISTER_SA_INTERCEPTOR",
+            "grantMode": "system_grant",
+            "availableLevel": "system_core",
+            "availableType": "SERVICE",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1", "tablet", "tv", "car", "wearable"]
+        },
+        {
             "name": "ohos.permission.WINDOW_CAPTURE",
             "grantMode": "user_grant",
             "availableLevel": "normal",
@@ -13051,18 +13065,6 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "deviceTypes": ["2in1", "tablet"]
-        },
-        {
-            "name": "ohos.permission.ALLOW_CROSS_APP_IPC",
-            "grantMode": "system_grant",
-            "availableLevel": "system_basic",
-            "availableType": "NORMAL",
-            "since": "26.0.1",
-            "deprecated": "",
-            "provisionEnable": true,
-            "distributedSceneEnable": false,
-            "deviceTypes": ["2in1"],
-            "hasValue": true
         },
         {
             "name": "ohos.permission.vehicle.AALE_LIGHTRES_SERVICE",
@@ -13173,6 +13175,140 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "deviceTypes": ["2in1"]
+        },
+        {
+            "name": "ohos.permission.kernel.DFS_CONNECT_DEV",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SERVICE",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "isKernelEffect": true,
+            "deviceTypes": ["general", "2in1", "car", "phone", "tablet", "tv", "wearable"]
+        },
+        {
+            "name": "ohos.permission.OPERATE_TEXT_ACROSS_APPLICATION",
+            "grantMode": "manual_settings",
+            "availableLevel": "system_basic",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "provisionBypassForSideload": true,
+            "deviceTypes": ["2in1"]
+        },
+        {
+            "name": "ohos.permission.ALLOW_PROFESSION_UPGRADE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.ACCESS_SECURE_AIGATEWAY",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.ANCO_VIRUS_PROTECTION",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SERVICE",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tablet", "2in1"]
+        },
+        {
+            "name": "ohos.permission.SCAN_SIDELOAD_ABILITY",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1"]
+        },
+        {
+            "name": "ohos.permission.RESOURCE_SCHEDULE_PERF_HINT",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tablet", "2in1", "wearable", "tv", "car"]
+        },
+        {
+            "name": "ohos.permission.PROMOTE_BACKGROUND_PROCESS_PRIORITY",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "car", "phone", "tablet", "tv", "wearable"]
+        },
+        {
+            "name": "ohos.permission.SUPPORT_HIGH_PRIORITY_STARTUP",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "car", "phone", "tablet", "tv", "wearable"]
+        },
+        {
+            "name": "ohos.permission.INSTALL_EXISTED_BUNDLE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_core",
+            "availableType": "SERVICE",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "car", "phone", "tablet", "tv", "wearable"]
+        },
+        {
+            "name": "ohos.permission.MOUNT_SANDBOX_SETTINGS",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "phone", "tablet"]
+        },
+        {
+            "name": "ohos.permission.vehicle.FCM_P2P_ADMISSION",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["car"]
         }
     ]
 }
