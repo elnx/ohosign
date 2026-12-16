@@ -39,6 +39,10 @@ jobs:
       - name: Check permission definitions changed
         id: check
         run: |
+          if ! jq -e '.definePermissions | type == "array" and length > 0' resources/permission_definitions.json >/dev/null 2>&1; then
+            echo "::error::resources/permission_definitions.json is not valid permission definitions; aborting."
+            exit 1
+          fi
           if git diff --quiet -- resources/permission_definitions.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Permission definitions unchanged; skipping release."

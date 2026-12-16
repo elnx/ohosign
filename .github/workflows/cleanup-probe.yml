@@ -1,0 +1,55 @@
+name: One-off cleanup and GitCode probe
+
+on: push
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: raw.gitcode.com
+            url: https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json
+          - name: gitcode.com API
+            url: https://gitcode.com/api/v5/repos/openharmony/security_access_token/raw/services/accesstokenmanager/permission_definitions.json
+          - name: api.gitcode.com API
+            url: https://api.gitcode.com/api/v5/repos/openharmony/security_access_token/raw/services/accesstokenmanager/permission_definitions.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and validate
+        run: |
+          curl -fsSL --connect-timeout 10 --max-time 60 -o /tmp/perm.json "${{ matrix.url }}"
+          jq -e '.definePermissions | type == "array" and length > 0' /tmp/perm.json
+
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete broken 20261216 release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete 20261216 --yes --cleanup-tag 2>/dev/null || true
+      - name: Restore v0.1.2 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.2 >/dev/null 2>&1; then
+            echo "v0.1.2 release already exists."
+            exit 0
+          fi
+          git checkout v0.1.2
+          make linux darwin windows VERSION=v0.1.2
+          gh release create v0.1.2 \
+            dist/ohosign-linux-amd64 \
+            dist/ohosign-darwin-amd64 \
+            dist/ohosign-darwin-arm64 \
+            dist/ohosign-windows-amd64.exe \
+            --title v0.1.2 \
+            --generate-notes

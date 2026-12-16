@@ -2,7 +2,9 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 BIN := ohosign
 
-PERMS_URL := https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json
+PERMS_URLS := https://raw.gitcode.com/openharmony/security_access_token/raw/master/services/accesstokenmanager/permission_definitions.json \
+	https://gitcode.com/api/v5/repos/openharmony/security_access_token/raw/services/accesstokenmanager/permission_definitions.json \
+	https://api.gitcode.com/api/v5/repos/openharmony/security_access_token/raw/services/accesstokenmanager/permission_definitions.json
 PERMS_FILE := resources/permission_definitions.json
 
 .PHONY: all build run test vet fmt update-perms sign-tool dist linux darwin windows hooks clean help
@@ -28,17 +30,22 @@ fmt:
 update-perms:
 	@echo "Checking permission definitions..."
 	@tmp=$$(mktemp); \
-	if curl -sL --connect-timeout 10 "$(PERMS_URL)" -o $$tmp 2>/dev/null; then \
-		if [ -s $$tmp ] && cmp -s $$tmp "$(PERMS_FILE)"; then \
-			echo "  Up to date."; \
-		elif [ -s $$tmp ]; then \
-			mv $$tmp "$(PERMS_FILE)"; \
-			echo "  Updated $(PERMS_FILE)."; \
-		else \
-			echo "  WARNING: empty response, skipping."; \
+	fetched=0; \
+	for url in $(PERMS_URLS); do \
+		if curl -fsSL --connect-timeout 10 --max-time 60 "$$url" -o $$tmp 2>/dev/null \
+			&& jq -e '.definePermissions | type == "array" and length > 0' $$tmp >/dev/null 2>&1; then \
+			fetched=1; \
+			break; \
 		fi; \
+		echo "  WARNING: invalid or failed response from $$url"; \
+	done; \
+	if [ $$fetched -eq 0 ]; then \
+		echo "  WARNING: fetch failed or blocked, using existing."; \
+	elif cmp -s $$tmp "$(PERMS_FILE)"; then \
+		echo "  Up to date."; \
 	else \
-		echo "  WARNING: fetch failed, using existing."; \
+		mv $$tmp "$(PERMS_FILE)"; \
+		echo "  Updated $(PERMS_FILE)."; \
 	fi; \
 	rm -f $$tmp
 
