@@ -10798,28 +10798,6 @@
             "deviceTypes": ["general"]
         },
         {
-            "name": "ohos.permission.ENCRYPT_VOLUME_MANAGER",
-            "grantMode": "system_grant",
-            "availableLevel": "system_basic",
-            "availableType": "SYSTEM",
-            "since": 24,
-            "deprecated": "",
-            "provisionEnable": true,
-            "distributedSceneEnable": false,
-            "deviceTypes": ["general"]
-        },
-        {
-            "name": "ohos.permission.ODD_MANAGER",
-            "grantMode": "system_grant",
-            "availableLevel": "system_basic",
-            "availableType": "SYSTEM",
-            "since": 24,
-            "deprecated": "",
-            "provisionEnable": true,
-            "distributedSceneEnable": false,
-            "deviceTypes": ["general"]
-        },
-        {
             "name": "ohos.permission.NOTIFICATION_SYSTEM_SUBSCRIBER",
             "grantMode": "system_grant",
             "availableLevel": "system_core",
@@ -10891,6 +10869,28 @@
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
             "since": "26.0.1",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.DELETE_MODEL_FILE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.ACCESS_MODEL_FILE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
