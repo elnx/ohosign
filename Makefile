@@ -59,6 +59,7 @@ dist: update-perms
 linux:
 	@mkdir -p dist
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-x64 .
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-arm64 .
 
 darwin:
 	@mkdir -p dist
@@ -81,7 +82,7 @@ help:
 	@echo "Available targets:"
 	@echo "  build        - Update perms + build ohosign into bin/"
 	@echo "  dist         - Update perms + cross-build all platforms into dist/"
-	@echo "  linux        - Build linux/amd64"
+	@echo "  linux        - Build linux/amd64 and linux/arm64"
 	@echo "  darwin       - Build darwin/amd64 and darwin/arm64"
 	@echo "  windows      - Build windows/amd64 and windows/arm64"
 	@echo "  sign-tool    - Build the hap-sign-tool CLI into bin/"

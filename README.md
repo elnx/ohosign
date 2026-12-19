@@ -25,7 +25,7 @@ make build
 make dist        # 等价于 make linux darwin windows
 
 # 单独交叉编译
-make linux       # dist/ohosign-linux-x64
+make linux       # dist/ohosign-linux-x64, dist/ohosign-linux-arm64
 make darwin      # dist/ohosign-darwin-x64, dist/ohosign-darwin-arm64
 make windows     # dist/ohosign-windows-x64.exe, dist/ohosign-windows-arm64.exe
 
