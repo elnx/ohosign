@@ -5,6 +5,9 @@ on:
     # 20:00 UTC = 04:00 UTC+8, daily
     - cron: '0 20 * * *'
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -26,46 +29,89 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Compute release tag (date)
+      - name: Compute release tag (latest tag + Beijing date)
         id: version
         run: |
-          tag=$(TZ=Asia/Shanghai date +%Y%m%d)
+          set -euo pipefail
+          base=$(git tag --list 'v*' | sed -nE '/^v[0-9]+(\.[0-9]+)+$/p' | sort -V | tail -n1)
+          if [ -z "$base" ]; then
+            echo "::error::no version tag (for example v1.2.0) found; create one first"
+            exit 1
+          fi
+          date=$(TZ=Asia/Shanghai date +%Y%m%d)
+          tag="${base}-${date}"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Release tag: $tag"
 
-      - name: make dist (fetch permissions + cross build)
-        run: make dist VERSION=${{ steps.version.outputs.tag }}
+      - name: Update permission definitions
+        run: make update-perms
 
-      - name: Check permission definitions changed
+      - name: Validate and check permission definitions
         id: check
         run: |
+          set -euo pipefail
           if ! jq -e '.definePermissions | type == "array" and length > 0' resources/permission_definitions.json >/dev/null 2>&1; then
             echo "::error::resources/permission_definitions.json is not valid permission definitions; aborting."
             exit 1
           fi
+
+          changed=false
           if git diff --quiet -- resources/permission_definitions.json; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Permission definitions unchanged; skipping release."
+            echo "Permission definitions unchanged."
           else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            changed=true
             git diff --stat -- resources/permission_definitions.json
           fi
 
+          release=false
+          if [ "$changed" = "true" ]; then
+            release=true
+          elif [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            # A push to main is an explicit release request: always build
+            # and refresh the release even when the definitions match.
+            release=true
+            echo "Permission definitions unchanged; forcing release for push event."
+          else
+            echo "Permission definitions unchanged; skipping release."
+          fi
+
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+      - name: Build release binaries
+        if: steps.check.outputs.release == 'true'
+        run: make linux darwin windows VERSION=${{ steps.version.outputs.tag }}
+
       - name: Commit, tag and push
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.release == 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add resources/permission_definitions.json
-          git commit -m "chore: update permission definitions from upstream"
-          git tag -f "$TAG"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-          git push --force origin "$TAG"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update permission definitions from upstream"
+          fi
+          for attempt in 1 2 3; do
+            if git fetch origin "${GITHUB_REF_NAME}" \
+              && git rebase "origin/${GITHUB_REF_NAME}" \
+              && git tag -f "$TAG" \
+              && git push --atomic origin "HEAD:refs/heads/${GITHUB_REF_NAME}" "+refs/tags/$TAG"; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::failed to push commit and tag after 3 attempts"
+              exit 1
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            sleep 5
+          done
 
       - name: Publish release
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -80,7 +126,7 @@ jobs:
             --generate-notes
 
       - name: Delete old releases
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
