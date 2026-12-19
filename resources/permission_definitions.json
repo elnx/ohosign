@@ -6759,12 +6759,13 @@
             "name": "ohos.permission.WRITE_CONTACTS",
             "grantMode": "user_grant",
             "availableLevel": "system_basic",
-            "availableType": "SYSTEM",
+            "availableType": "NORMAL",
             "since": 8,
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "label": "$string:ohos_lab_write_contacts",
+            "deviceTypes": [ "tablet", "tv", "2in1", "wearable", "phone", "car", "smarthomehost" ],
             "description": "$string:ohos_desc_write_contacts"
         },
         {
