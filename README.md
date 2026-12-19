@@ -25,9 +25,9 @@ make build
 make dist        # 等价于 make linux darwin windows
 
 # 单独交叉编译
-make linux       # dist/ohosign-linux-amd64
-make darwin      # dist/ohosign-darwin-amd64, dist/ohosign-darwin-arm64
-make windows     # dist/ohosign-windows-amd64.exe
+make linux       # dist/ohosign-linux-x64
+make darwin      # dist/ohosign-darwin-x64, dist/ohosign-darwin-arm64
+make windows     # dist/ohosign-windows-x64.exe, dist/ohosign-windows-arm64.exe
 
 # 构建上游兼容的 hap-sign-tool CLI（纯 Go）→ bin/hap-sign-tool
 make sign-tool

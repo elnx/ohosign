@@ -58,16 +58,17 @@ dist: update-perms
 
 linux:
 	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-amd64 .
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-x64 .
 
 darwin:
 	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-amd64 .
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-x64 .
 	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-arm64 .
 
 windows:
 	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-amd64.exe .
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-x64.exe .
+	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-arm64.exe .
 
 hooks:
 	git config core.hooksPath .githooks
@@ -82,7 +83,7 @@ help:
 	@echo "  dist         - Update perms + cross-build all platforms into dist/"
 	@echo "  linux        - Build linux/amd64"
 	@echo "  darwin       - Build darwin/amd64 and darwin/arm64"
-	@echo "  windows      - Build windows/amd64"
+	@echo "  windows      - Build windows/amd64 and windows/arm64"
 	@echo "  sign-tool    - Build the hap-sign-tool CLI into bin/"
 	@echo "  update-perms - Fetch latest permission_definitions.json"
 	@echo "  clean        - Remove bin/ and dist/"

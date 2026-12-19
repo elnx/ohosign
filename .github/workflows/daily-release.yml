@@ -81,7 +81,7 @@ jobs:
 
       - name: Build release binaries
         if: steps.check.outputs.release == 'true'
-        run: make linux darwin windows VERSION=${{ steps.version.outputs.tag }}
+        run: make -j dist VERSION=${{ steps.version.outputs.tag }}
 
       - name: Commit, tag and push
         if: steps.check.outputs.release == 'true'
@@ -118,10 +118,11 @@ jobs:
         run: |
           gh release delete "$TAG" --yes 2>/dev/null || true
           gh release create "$TAG" \
-            dist/ohosign-linux-amd64 \
-            dist/ohosign-darwin-amd64 \
+            dist/ohosign-linux-x64 \
+            dist/ohosign-darwin-x64 \
             dist/ohosign-darwin-arm64 \
-            dist/ohosign-windows-amd64.exe \
+            dist/ohosign-windows-x64.exe \
+            dist/ohosign-windows-arm64.exe \
             --title "$TAG" \
             --generate-notes
 
