@@ -13137,7 +13137,7 @@
             "name": "ohos.permission.CONTROL_COMPONENT",
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
-            "availableType": "NORMAL",
+            "availableType": "SYSTEM",
             "since": "26.1.0",
             "deprecated": "",
             "provisionEnable": true,
