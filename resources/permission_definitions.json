@@ -8286,7 +8286,8 @@
             "since": 18,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1"]
         },
         {
             "name": "ohos.permission.DLP_GET_HIDE_STATUS",
@@ -8296,7 +8297,8 @@
             "since": 18,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1"]
         },
         {
             "name": "ohos.permission.GET_SIGNATURE_INFO",
@@ -8492,7 +8494,8 @@
             "since": 18,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1"]
         },
         {
             "name": "ohos.permission.WRITE_DLP_HIDE_SWITCH",
@@ -8502,7 +8505,8 @@
             "since": 18,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "2in1"]
         },
         {
             "name": "ohos.permission.GET_EDM_CONFIG",
@@ -13275,7 +13279,7 @@
             "provisionEnable": false,
             "distributedSceneEnable": false,
             "isKernelEffect": true,
-            "deviceTypes": ["general", "2in1", "car", "phone", "tablet", "tv", "wearable"]
+            "deviceTypes": ["2in1", "car", "phone", "tablet", "tv", "wearable", "smarthomehost"]
         },
         {
             "name": "ohos.permission.OPERATE_TEXT_ACROSS_APPLICATION",
