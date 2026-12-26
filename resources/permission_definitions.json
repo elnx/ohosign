@@ -3112,12 +3112,23 @@
             "name": "ohos.permission.GET_NETWORK_STATS",
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
-            "availableType": "NORMAL",
+            "availableType": "SYSTEM",
             "since": 10,
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["general"]
+            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car", "smarthomehost"]
+        },
+        {
+            "name": "ohos.permission.ENTERPRISE_GET_NETWORK_STATS",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "MDM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car"]
         },
         {
             "name": "ohos.permission.MANAGE_VPN",
@@ -5870,16 +5881,6 @@
             "distributedSceneEnable": false
         },
         {
-            "name": "ohos.permission.CONNECT_APP_ACCOUNT_AUTHORIZATION_EXTENSION",
-            "grantMode": "system_grant",
-            "availableLevel": "system_basic",
-            "availableType": "SERVICE",
-            "since": 12,
-            "deprecated": "",
-            "provisionEnable": false,
-            "distributedSceneEnable": false
-        },
-        {
             "name": "ohos.permission.CONNECT_REMOTE_NOTIFICATION_EXTENSION",
             "grantMode": "system_grant",
             "availableLevel": "system_basic",
@@ -6420,28 +6421,6 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "provisionBypassForSideload": true
-        },
-        {
-            "name": "ohos.permission.READ_SOUND_RECORD_IN_FILE_MANAGER",
-            "grantMode": "system_grant",
-            "availableLevel": "system_basic",
-            "availableType": "SYSTEM",
-            "since": 20,
-            "deprecated": "",
-            "provisionEnable": true,
-            "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "2in1", "tablet"]
-        },
-        {
-            "name": "ohos.permission.WRITE_SOUND_RECORD_IN_FILE_MANAGER",
-            "grantMode": "system_grant",
-            "availableLevel": "system_basic",
-            "availableType": "SYSTEM",
-            "since": 20,
-            "deprecated": "",
-            "provisionEnable": true,
-            "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "2in1", "tablet"]
         },
         {
             "name": "ohos.permission.FILE_TRANSFER_OPERATION",
@@ -8305,7 +8284,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "2in1"]
+            "deviceTypes": ["phone"]
         },
         {
             "name": "ohos.permission.GET_SIGNATURE_INFO",
