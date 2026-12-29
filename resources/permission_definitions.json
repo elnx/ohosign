@@ -215,7 +215,8 @@
             "since": 7,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone","2in1","tablet","car","tv","wearable","smartlock"]
         },
         {
             "name": "ohos.permission.INTERACT_ACROSS_LOCAL_ACCOUNTS_EXTENSION",
@@ -8567,7 +8568,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["general"]
+            "deviceTypes": ["phone", "tablet", "2in1", "tv", "wearable"]
         },
         {
             "name": "ohos.permission.PARENT_CONTROL_SERVICE",
@@ -8578,7 +8579,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["general"]
+            "deviceTypes": ["phone", "tablet", "2in1", "tv", "wearable"]
         },
         {
             "name": "ohos.permission.MINORS_PROTECTION_UI",
@@ -13282,7 +13283,7 @@
         {
             "name": "ohos.permission.OPERATE_TEXT_ACROSS_APPLICATION",
             "grantMode": "manual_settings",
-            "availableLevel": "system_basic",
+            "availableLevel": "normal",
             "availableType": "NORMAL",
             "since": "26.1.0",
             "deprecated": "",
@@ -13396,6 +13397,17 @@
             "availableLevel": "system_basic",
             "availableType": "SYSTEM",
             "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["car"]
+        },
+        {
+            "name": "ohos.permission.vehicle.ACCESS_PIXEL_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.0.1",
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
