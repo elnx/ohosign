@@ -7,7 +7,7 @@ PERMS_URLS := https://raw.gitcode.com/openharmony/security_access_token/raw/mast
 	https://api.gitcode.com/api/v5/repos/openharmony/security_access_token/raw/services/accesstokenmanager/permission_definitions.json
 PERMS_FILE := resources/permission_definitions.json
 
-.PHONY: all build run test vet fmt update-perms sign-tool dist linux darwin windows hooks clean help
+.PHONY: all build run test vet fmt update-perms sign-tool dist linux darwin windows hooks clean help FORCE
 
 all: build
 
@@ -53,23 +53,39 @@ sign-tool:
 	@mkdir -p bin
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/hap-sign-tool ./cmd/hap-sign-tool
 
+# Cross-compile matrix: add "<os>/<arch>" or binary entries to extend dist.
+DIST_BINS := $(BIN)
+DIST_PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64
+
+platform_os = $(word 1,$(subst /, ,$(1)))
+platform_arch = $(word 2,$(subst /, ,$(1)))
+arch_label = $(if $(filter amd64,$(1)),x64,$(1))
+platform_label = $(call platform_os,$(1))-$(call arch_label,$(call platform_arch,$(1)))
+platform_ext = $(if $(filter windows,$(call platform_os,$(1))),.exe,)
+bin_pkg = $(if $(filter $(BIN),$(1)),.,./cmd/$(1))
+platform_targets = $(foreach b,$(DIST_BINS),dist/$(b)-$(call platform_label,$(1))$(call platform_ext,$(1)))
+os_targets = $(foreach p,$(filter $(1)/%,$(DIST_PLATFORMS)),$(call platform_targets,$(p)))
+
+DIST_TARGETS := $(foreach p,$(DIST_PLATFORMS),$(call platform_targets,$(p)))
+
+# update-perms must finish before any artifact compiles (it changes an embed).
 dist: update-perms
-	@$(MAKE) --no-print-directory linux darwin windows
+	@$(MAKE) --no-print-directory $(DIST_TARGETS)
+linux: $(call os_targets,linux)
+darwin: $(call os_targets,darwin)
+windows: $(call os_targets,windows)
 
-linux:
+# Target name format: dist/<bin>-<os>-<arch>[.exe].
+# Each artifact is an independent target, so `make -j dist` builds every
+# OS/arch/binary combination in parallel.
+target_bin = $(word 1,$(subst -, ,$(1)))
+target_os = $(word 2,$(subst -, ,$(1)))
+target_arch = $(patsubst x64,amd64,$(basename $(word 3,$(subst -, ,$(1)))))
+dist/%: FORCE
 	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-x64 .
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-linux-arm64 .
+	CGO_ENABLED=0 GOOS=$(call target_os,$*) GOARCH=$(call target_arch,$*) go build -trimpath -ldflags "$(LDFLAGS)" -o $@ $(call bin_pkg,$(call target_bin,$*))
 
-darwin:
-	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-x64 .
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-darwin-arm64 .
-
-windows:
-	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-x64.exe .
-	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/$(BIN)-windows-arm64.exe .
+FORCE:
 
 hooks:
 	git config core.hooksPath .githooks
