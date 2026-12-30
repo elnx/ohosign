@@ -216,7 +216,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone","2in1","tablet","car","tv","wearable","smartlock"]
+            "deviceTypes": ["phone","2in1","tablet","car","tv","wearable"]
         },
         {
             "name": "ohos.permission.INTERACT_ACROSS_LOCAL_ACCOUNTS_EXTENSION",
@@ -8600,7 +8600,8 @@
             "since": 17,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone"]
         },
         {
             "name": "ohos.permission.READ_DHA",
