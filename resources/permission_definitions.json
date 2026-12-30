@@ -10070,7 +10070,7 @@
             "deprecated": "",
             "provisionEnable": true,
             "distributedSceneEnable": false,
-            "deviceTypes": ["phone", "tv", "tablet", "wearable"]
+            "deviceTypes": ["phone", "tv", "tablet", "wearable", "car", "2in1"]
         },
         {
             "name": "ohos.permission.MANAGE_USER_POLICY",
@@ -13313,6 +13313,17 @@
             "provisionEnable": true,
             "distributedSceneEnable": false,
             "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.SEND_MEETIME_MESSAGE",
+            "grantMode": "system_grant",
+            "availableLevel": "system_basic",
+            "availableType": "SYSTEM",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": true,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tablet", "2in1"]
         },
         {
             "name": "ohos.permission.ANCO_VIRUS_PROTECTION",
