@@ -2811,7 +2811,8 @@
             "since": 12,
             "deprecated": "",
             "provisionEnable": true,
-            "distributedSceneEnable": false
+            "distributedSceneEnable": false,
+            "deviceTypes": ["phone", "tv", "wearable", "2in1", "tablet", "car", "smarthomehost"]
         },
         {
             "name": "ohos.permission.RECEIVER_STARTUP_COMPLETED",
@@ -13238,6 +13239,28 @@
         },
         {
             "name": "ohos.permission.USE_DAEMON_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "normal",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.REGISTER_USER_LAUNCH_SERVICE",
+            "grantMode": "system_grant",
+            "availableLevel": "normal",
+            "availableType": "NORMAL",
+            "since": "26.1.0",
+            "deprecated": "",
+            "provisionEnable": false,
+            "distributedSceneEnable": false,
+            "deviceTypes": ["2in1", "tablet"]
+        },
+        {
+            "name": "ohos.permission.USE_USER_LAUNCH_SERVICE",
             "grantMode": "system_grant",
             "availableLevel": "normal",
             "availableType": "NORMAL",
